@@ -1,60 +1,211 @@
 'use strict';
 
 // Banco editable de preguntas. La lógica del juego vive en script.js.
+// Preguntas normales ordenadas según las diapositivas de la exposición.
 window.QUESTION_BANK = {
     "normal": [
         {
-            "text": "Menciona un dato que se pregunta en un censo de población.",
+            "text": "Menciona una de las preguntas que guían una investigación demográfica.",
             "answers": [
                 {
-                    "text": "Edad",
+                    "text": "¿Cuántos son?",
                     "points": 35
                 },
                 {
-                    "text": "Sexo",
+                    "text": "¿Dónde viven?",
                     "points": 25
                 },
                 {
-                    "text": "Número de habitantes del hogar",
+                    "text": "¿Quiénes son?",
                     "points": 20
                 },
                 {
-                    "text": "Escolaridad",
+                    "text": "¿Cómo cambian?",
                     "points": 12
                 },
                 {
-                    "text": "Ocupación",
+                    "text": "¿Qué necesitarán?",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué característica de una persona puede servir para estudiar una población?",
+            "text": "Menciona una idea con la que se puede describir a toda población.",
             "answers": [
                 {
-                    "text": "Edad",
+                    "text": "Tamaño",
                     "points": 35
                 },
                 {
-                    "text": "Sexo",
+                    "text": "Composición",
                     "points": 25
                 },
                 {
-                    "text": "Lugar de residencia",
+                    "text": "Dinámica",
                     "points": 20
                 },
                 {
-                    "text": "Nivel de estudios",
+                    "text": "Edad",
                     "points": 12
                 },
                 {
-                    "text": "Estado civil",
+                    "text": "Dónde vive",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Menciona una razón por la que una ciudad comienza a tener más habitantes.",
+            "text": "¿Qué hace que cambie la dinámica de una población?",
+            "answers": [
+                {
+                    "text": "Nacimientos",
+                    "points": 35
+                },
+                {
+                    "text": "Defunciones",
+                    "points": 25
+                },
+                {
+                    "text": "Llegada de personas",
+                    "points": 20
+                },
+                {
+                    "text": "Salida de personas",
+                    "points": 12
+                },
+                {
+                    "text": "Crisis o pandemias",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Menciona un paso para convertir cambios poblacionales en decisiones.",
+            "answers": [
+                {
+                    "text": "Planear",
+                    "points": 35
+                },
+                {
+                    "text": "Conocer",
+                    "points": 25
+                },
+                {
+                    "text": "Analizar",
+                    "points": 20
+                },
+                {
+                    "text": "Identificar",
+                    "points": 12
+                },
+                {
+                    "text": "Recopilar datos",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Si aumenta la población infantil de una zona, ¿qué se va a necesitar?",
+            "answers": [
+                {
+                    "text": "Escuelas",
+                    "points": 35
+                },
+                {
+                    "text": "Maestros",
+                    "points": 25
+                },
+                {
+                    "text": "Guarderías",
+                    "points": 20
+                },
+                {
+                    "text": "Clínicas o pediatras",
+                    "points": 12
+                },
+                {
+                    "text": "Parques",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "¿De qué depende la calidad de las conclusiones de una investigación demográfica?",
+            "answers": [
+                {
+                    "text": "Calidad de los datos",
+                    "points": 35
+                },
+                {
+                    "text": "Cobertura",
+                    "points": 25
+                },
+                {
+                    "text": "Medición",
+                    "points": 20
+                },
+                {
+                    "text": "Comparabilidad",
+                    "points": 12
+                },
+                {
+                    "text": "Fuente",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que se puede hacer al comparar lugares y periodos.",
+            "answers": [
+                {
+                    "text": "Proyectar cambios",
+                    "points": 35
+                },
+                {
+                    "text": "Describir cambios",
+                    "points": 25
+                },
+                {
+                    "text": "Explicar cambios",
+                    "points": 20
+                },
+                {
+                    "text": "Ver tendencias",
+                    "points": 12
+                },
+                {
+                    "text": "Comparar municipios",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Menciona una variable que permite leer la dinámica de una población.",
+            "answers": [
+                {
+                    "text": "Natalidad",
+                    "points": 35
+                },
+                {
+                    "text": "Migración",
+                    "points": 25
+                },
+                {
+                    "text": "Mortalidad",
+                    "points": 20
+                },
+                {
+                    "text": "Edad y sexo",
+                    "points": 12
+                },
+                {
+                    "text": "Distribución territorial",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que hace que una ciudad gane habitantes.",
             "answers": [
                 {
                     "text": "Llegada de migrantes",
@@ -65,96 +216,46 @@ window.QUESTION_BANK = {
                     "points": 25
                 },
                 {
-                    "text": "Oportunidades de trabajo",
+                    "text": "Menos defunciones",
                     "points": 20
+                },
+                {
+                    "text": "Oportunidades de trabajo",
+                    "points": 12
                 },
                 {
                     "text": "Universidades",
-                    "points": 12
-                },
-                {
-                    "text": "Crecimiento de colonias",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué problemas pueden aparecer cuando una ciudad crece demasiado rápido?",
+            "text": "Menciona algo que hace que una población pierda habitantes.",
             "answers": [
                 {
-                    "text": "Tráfico",
+                    "text": "Emigración",
                     "points": 35
                 },
                 {
-                    "text": "Falta de vivienda",
+                    "text": "Menos nacimientos",
                     "points": 25
                 },
                 {
-                    "text": "Escasez de agua",
+                    "text": "Defunciones",
                     "points": 20
                 },
                 {
-                    "text": "Saturación de hospitales",
+                    "text": "Crisis económica",
                     "points": 12
                 },
                 {
-                    "text": "Contaminación",
+                    "text": "Desastres o pandemias",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Menciona un lugar donde normalmente vive una gran cantidad de personas.",
-            "answers": [
-                {
-                    "text": "Ciudad",
-                    "points": 35
-                },
-                {
-                    "text": "Zona metropolitana",
-                    "points": 25
-                },
-                {
-                    "text": "Capital",
-                    "points": 20
-                },
-                {
-                    "text": "Colonia urbana",
-                    "points": 12
-                },
-                {
-                    "text": "Municipio muy poblado",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué servicio público necesita una comunidad cuando aumenta su población?",
-            "answers": [
-                {
-                    "text": "Agua potable",
-                    "points": 35
-                },
-                {
-                    "text": "Hospitales",
-                    "points": 25
-                },
-                {
-                    "text": "Escuelas",
-                    "points": 20
-                },
-                {
-                    "text": "Transporte público",
-                    "points": 12
-                },
-                {
-                    "text": "Recolección de basura",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona una razón por la que una familia decide cambiarse de ciudad.",
+            "text": "Menciona una razón por la que una persona se muda a otra ciudad.",
             "answers": [
                 {
                     "text": "Trabajo",
@@ -169,7 +270,7 @@ window.QUESTION_BANK = {
                     "points": 20
                 },
                 {
-                    "text": "Reunirse con familiares",
+                    "text": "Reunirse con su familia",
                     "points": 12
                 },
                 {
@@ -179,210 +280,10 @@ window.QUESTION_BANK = {
             ]
         },
         {
-            "text": "¿Qué información sería útil conocer antes de construir una nueva escuela?",
+            "text": "¿Qué consecuencias tiene que una ciudad reciba muchos migrantes?",
             "answers": [
                 {
-                    "text": "Cantidad de niños y jóvenes",
-                    "points": 35
-                },
-                {
-                    "text": "Ubicación de las familias",
-                    "points": 25
-                },
-                {
-                    "text": "Escuelas existentes",
-                    "points": 20
-                },
-                {
-                    "text": "Crecimiento de población",
-                    "points": 12
-                },
-                {
-                    "text": "Distancias o transporte",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona una razón por la que las personas deciden tener menos hijos.",
-            "answers": [
-                {
-                    "text": "Costo de mantenerlos",
-                    "points": 35
-                },
-                {
-                    "text": "Trabajo y carrera",
-                    "points": 25
-                },
-                {
-                    "text": "Falta de vivienda",
-                    "points": 20
-                },
-                {
-                    "text": "Preferencia personal",
-                    "points": 12
-                },
-                {
-                    "text": "Acceso a anticonceptivos",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué factor puede influir en la esperanza de vida de una población?",
-            "answers": [
-                {
-                    "text": "Acceso a servicios de salud",
-                    "points": 35
-                },
-                {
-                    "text": "Alimentación",
-                    "points": 25
-                },
-                {
-                    "text": "Condiciones sanitarias",
-                    "points": 20
-                },
-                {
-                    "text": "Actividad física",
-                    "points": 12
-                },
-                {
-                    "text": "Violencia o accidentes",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona una razón por la que las personas emigran a otro país.",
-            "answers": [
-                {
-                    "text": "Buscar empleo",
-                    "points": 35
-                },
-                {
-                    "text": "Mejores ingresos",
-                    "points": 25
-                },
-                {
-                    "text": "Seguridad",
-                    "points": 20
-                },
-                {
-                    "text": "Reunificación familiar",
-                    "points": 12
-                },
-                {
-                    "text": "Estudiar",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué dificultades puede enfrentar una persona al mudarse a otro país?",
-            "answers": [
-                {
-                    "text": "Idioma",
-                    "points": 35
-                },
-                {
-                    "text": "Conseguir trabajo",
-                    "points": 25
-                },
-                {
-                    "text": "Trámites migratorios",
-                    "points": 20
-                },
-                {
-                    "text": "Adaptación cultural",
-                    "points": 12
-                },
-                {
-                    "text": "Estar lejos de la familia",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona un servicio que necesitan especialmente los adultos mayores.",
-            "answers": [
-                {
-                    "text": "Atención médica",
-                    "points": 35
-                },
-                {
-                    "text": "Medicamentos",
-                    "points": 25
-                },
-                {
-                    "text": "Transporte accesible",
-                    "points": 20
-                },
-                {
-                    "text": "Cuidados a domicilio",
-                    "points": 12
-                },
-                {
-                    "text": "Centros de día",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué factores pueden provocar una disminución de la población?",
-            "answers": [
-                {
-                    "text": "Emigración",
-                    "points": 35
-                },
-                {
-                    "text": "Menos nacimientos",
-                    "points": 25
-                },
-                {
-                    "text": "Muertes",
-                    "points": 20
-                },
-                {
-                    "text": "Desastres naturales",
-                    "points": 12
-                },
-                {
-                    "text": "Crisis económica",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona algo que puede aumentar el número de nacimientos en una comunidad.",
-            "answers": [
-                {
-                    "text": "Más personas en edad reproductiva",
-                    "points": 35
-                },
-                {
-                    "text": "Llegada de familias jóvenes",
-                    "points": 25
-                },
-                {
-                    "text": "Mayor número de parejas con hijos",
-                    "points": 20
-                },
-                {
-                    "text": "Mejores apoyos familiares",
-                    "points": 12
-                },
-                {
-                    "text": "Acceso a servicios de maternidad",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué consecuencias puede tener que una ciudad reciba muchos migrantes?",
-            "answers": [
-                {
-                    "text": "Mayor demanda de vivienda",
+                    "text": "Más demanda de vivienda",
                     "points": 35
                 },
                 {
@@ -390,21 +291,96 @@ window.QUESTION_BANK = {
                     "points": 25
                 },
                 {
-                    "text": "Diversidad cultural",
+                    "text": "Más uso del transporte",
                     "points": 20
                 },
                 {
-                    "text": "Más uso del transporte",
+                    "text": "Más demanda escolar",
                     "points": 12
                 },
                 {
-                    "text": "Mayor demanda escolar",
+                    "text": "Diversidad cultural",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Menciona una forma de recopilar información sobre una población.",
+            "text": "Menciona un tipo de enfoque en la investigación demográfica.",
+            "answers": [
+                {
+                    "text": "Cuantitativo",
+                    "points": 35
+                },
+                {
+                    "text": "Cualitativo",
+                    "points": 25
+                },
+                {
+                    "text": "Transversal",
+                    "points": 20
+                },
+                {
+                    "text": "Longitudinal",
+                    "points": 12
+                },
+                {
+                    "text": "Mixto",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "¿Qué mide un estudio cuantitativo?",
+            "answers": [
+                {
+                    "text": "Cantidades",
+                    "points": 35
+                },
+                {
+                    "text": "Porcentajes",
+                    "points": 25
+                },
+                {
+                    "text": "Tasas",
+                    "points": 20
+                },
+                {
+                    "text": "Relaciones",
+                    "points": 12
+                },
+                {
+                    "text": "Qué tan rápido cambia",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "¿Qué busca entender un estudio cualitativo?",
+            "answers": [
+                {
+                    "text": "Motivos",
+                    "points": 35
+                },
+                {
+                    "text": "Experiencias",
+                    "points": 25
+                },
+                {
+                    "text": "Significados",
+                    "points": 20
+                },
+                {
+                    "text": "Decisiones",
+                    "points": 12
+                },
+                {
+                    "text": "Cómo vive la gente",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Menciona una fuente de información sobre una población.",
             "answers": [
                 {
                     "text": "Censo",
@@ -415,96 +391,121 @@ window.QUESTION_BANK = {
                     "points": 25
                 },
                 {
+                    "text": "Registros",
+                    "points": 20
+                },
+                {
                     "text": "Entrevista",
-                    "points": 20
-                },
-                {
-                    "text": "Registro de nacimientos",
                     "points": 12
                 },
                 {
-                    "text": "Registro administrativo",
+                    "text": "Estadísticas vitales",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué institución mexicana se relaciona con los censos y las estadísticas?",
+            "text": "Menciona algo que registran las estadísticas vitales.",
             "answers": [
                 {
-                    "text": "INEGI",
+                    "text": "Nacimientos",
                     "points": 35
                 },
                 {
-                    "text": "CONAPO",
+                    "text": "Defunciones",
                     "points": 25
                 },
                 {
-                    "text": "Secretaría de Salud",
+                    "text": "Matrimonios",
                     "points": 20
                 },
                 {
-                    "text": "Registro Civil",
+                    "text": "Causas de muerte",
                     "points": 12
                 },
                 {
-                    "text": "Institutos estatales de estadística",
+                    "text": "Divorcios",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Menciona una pregunta que incluirías en una encuesta demográfica.",
+            "text": "Menciona un dato que se pregunta en un censo de población.",
             "answers": [
                 {
-                    "text": "¿Cuántos años tiene?",
+                    "text": "Edad",
                     "points": 35
                 },
                 {
-                    "text": "¿Dónde vive?",
+                    "text": "Sexo",
                     "points": 25
                 },
                 {
-                    "text": "¿Cuál es su escolaridad?",
+                    "text": "Personas que viven en el hogar",
                     "points": 20
                 },
                 {
-                    "text": "¿Cuántas personas viven en su casa?",
+                    "text": "Escolaridad",
                     "points": 12
                 },
                 {
-                    "text": "¿Trabaja actualmente?",
+                    "text": "Cómo es la vivienda",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿En qué lugar podría realizarse una encuesta sobre las características de la población?",
+            "text": "¿Qué ventaja tiene una encuesta frente a un censo?",
             "answers": [
                 {
-                    "text": "Viviendas",
+                    "text": "Es más rápida",
                     "points": 35
                 },
                 {
-                    "text": "Escuelas",
+                    "text": "Pregunta con más detalle",
                     "points": 25
                 },
                 {
-                    "text": "Plazas públicas",
+                    "text": "Es más barata",
                     "points": 20
                 },
                 {
-                    "text": "Centros de trabajo",
+                    "text": "Se repite más seguido",
                     "points": 12
                 },
                 {
-                    "text": "En línea",
+                    "text": "Se entrevista a menos gente",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué herramienta digital puede servir para analizar datos de una encuesta?",
+            "text": "Menciona un paso para diseñar una investigación demográfica.",
+            "answers": [
+                {
+                    "text": "Identificar un problema",
+                    "points": 35
+                },
+                {
+                    "text": "Recopilar información",
+                    "points": 25
+                },
+                {
+                    "text": "Analizar resultados",
+                    "points": 20
+                },
+                {
+                    "text": "Definir objetivos y población",
+                    "points": 12
+                },
+                {
+                    "text": "Presentar conclusiones",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "¿Qué herramienta digital sirve para analizar datos demográficos?",
             "answers": [
                 {
                     "text": "Excel",
@@ -515,299 +516,199 @@ window.QUESTION_BANK = {
                     "points": 25
                 },
                 {
-                    "text": "SPSS",
+                    "text": "Python",
                     "points": 20
+                },
+                {
+                    "text": "SPSS",
+                    "points": 12
                 },
                 {
                     "text": "R",
-                    "points": 12
-                },
-                {
-                    "text": "Python",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Menciona un problema que puede ocurrir al realizar un censo.",
+            "text": "¿Qué debe incluir una investigación al presentar sus resultados?",
             "answers": [
                 {
-                    "text": "Personas ausentes",
+                    "text": "Conclusiones",
                     "points": 35
                 },
                 {
-                    "text": "Respuestas incorrectas",
+                    "text": "Límites",
                     "points": 25
                 },
                 {
-                    "text": "Viviendas no localizadas",
+                    "text": "Fuentes",
                     "points": 20
                 },
                 {
-                    "text": "Falta de encuestadores",
+                    "text": "Gráficas",
                     "points": 12
                 },
                 {
-                    "text": "Dificultad de acceso",
+                    "text": "Lo que no pudo responder",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué tipo de gráfica puede utilizarse para mostrar información demográfica?",
+            "text": "Menciona un indicador demográfico.",
             "answers": [
                 {
-                    "text": "Gráfica de barras",
+                    "text": "Pirámide poblacional",
                     "points": 35
                 },
                 {
-                    "text": "Pirámide poblacional",
+                    "text": "Tasa de natalidad",
                     "points": 25
+                },
+                {
+                    "text": "Densidad poblacional",
+                    "points": 20
+                },
+                {
+                    "text": "Tasa de mortalidad",
+                    "points": 12
+                },
+                {
+                    "text": "Mapa demográfico",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "¿Qué tipo de gráfica sirve para mostrar información demográfica?",
+            "answers": [
+                {
+                    "text": "Pirámide poblacional",
+                    "points": 35
+                },
+                {
+                    "text": "Gráfica de barras",
+                    "points": 25
+                },
+                {
+                    "text": "Mapa demográfico",
+                    "points": 20
                 },
                 {
                     "text": "Gráfica de líneas",
-                    "points": 20
+                    "points": 12
                 },
                 {
                     "text": "Gráfica circular",
-                    "points": 12
-                },
-                {
-                    "text": "Histograma",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué característica debe tener una encuesta para obtener respuestas confiables?",
+            "text": "¿Qué se puede saber al ver una pirámide poblacional?",
             "answers": [
                 {
-                    "text": "Preguntas claras",
+                    "text": "Las edades",
                     "points": 35
                 },
                 {
-                    "text": "Muestra representativa",
+                    "text": "Cuántos hombres y mujeres",
                     "points": 25
                 },
                 {
-                    "text": "Neutralidad en preguntas",
+                    "text": "Si es joven o envejece",
                     "points": 20
                 },
                 {
-                    "text": "Privacidad",
+                    "text": "Cuántos niños hay",
                     "points": 12
                 },
                 {
-                    "text": "Aplicación consistente",
+                    "text": "Cuántos adultos mayores hay",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Menciona una decisión del gobierno que podría apoyarse en datos demográficos.",
+            "text": "¿Qué dato consultarías para saber si una población está envejeciendo?",
             "answers": [
                 {
-                    "text": "Construir escuelas",
+                    "text": "Porcentaje de mayores de 65 años",
                     "points": 35
                 },
                 {
-                    "text": "Abrir hospitales",
+                    "text": "Pirámide de edades",
                     "points": 25
                 },
                 {
-                    "text": "Ampliar transporte",
+                    "text": "Edad mediana",
                     "points": 20
                 },
                 {
-                    "text": "Planear vivienda",
+                    "text": "Índice de envejecimiento",
                     "points": 12
                 },
                 {
-                    "text": "Distribuir presupuesto",
+                    "text": "Proporción de jóvenes",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué negocio podría beneficiarse de conocer las edades de los habitantes de una zona?",
+            "text": "Menciona un límite de los resultados de una investigación demográfica.",
             "answers": [
                 {
-                    "text": "Tienda de ropa",
+                    "text": "Información desactualizada",
                     "points": 35
                 },
                 {
-                    "text": "Juguetería",
+                    "text": "Errores de medición",
                     "points": 25
                 },
                 {
-                    "text": "Farmacia",
+                    "text": "Es costosa y compleja",
                     "points": 20
                 },
                 {
-                    "text": "Guardería",
+                    "text": "Sesgos",
                     "points": 12
                 },
                 {
-                    "text": "Gimnasio",
+                    "text": "Problemas de cobertura",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué información demográfica sería útil para construir un hospital?",
+            "text": "¿Qué puede hacer que una proyección de población falle?",
             "answers": [
                 {
-                    "text": "Número de habitantes",
+                    "text": "Migración inesperada",
                     "points": 35
                 },
                 {
-                    "text": "Edad de la población",
+                    "text": "Pandemia",
                     "points": 25
                 },
                 {
-                    "text": "Ubicación de las colonias",
+                    "text": "Cambio en la fecundidad",
                     "points": 20
                 },
                 {
-                    "text": "Crecimiento poblacional",
+                    "text": "Desastre natural",
                     "points": 12
                 },
                 {
-                    "text": "Necesidades de atención médica",
+                    "text": "Cambio en la mortalidad",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué problema de transporte podría estudiarse utilizando datos poblacionales?",
+            "text": "Menciona un problema que puede ocurrir al levantar un censo.",
             "answers": [
                 {
-                    "text": "Congestión vial",
-                    "points": 35
-                },
-                {
-                    "text": "Rutas insuficientes",
-                    "points": 25
-                },
-                {
-                    "text": "Autobuses saturados",
-                    "points": 20
-                },
-                {
-                    "text": "Largos tiempos de traslado",
-                    "points": 12
-                },
-                {
-                    "text": "Falta de transporte en colonias",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona una profesión que utilice información demográfica.",
-            "answers": [
-                {
-                    "text": "Urbanista",
-                    "points": 35
-                },
-                {
-                    "text": "Médico de salud pública",
-                    "points": 25
-                },
-                {
-                    "text": "Economista",
-                    "points": 20
-                },
-                {
-                    "text": "Sociólogo",
-                    "points": 12
-                },
-                {
-                    "text": "Estadístico",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué servicio podría necesitar una ciudad con muchos estudiantes universitarios?",
-            "answers": [
-                {
-                    "text": "Transporte público",
-                    "points": 35
-                },
-                {
-                    "text": "Vivienda en renta",
-                    "points": 25
-                },
-                {
-                    "text": "Internet",
-                    "points": 20
-                },
-                {
-                    "text": "Bibliotecas",
-                    "points": 12
-                },
-                {
-                    "text": "Comedores económicos",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué tipo de establecimiento podría abrirse en una comunidad donde viven muchos adultos mayores?",
-            "answers": [
-                {
-                    "text": "Farmacia",
-                    "points": 35
-                },
-                {
-                    "text": "Clínica",
-                    "points": 25
-                },
-                {
-                    "text": "Centro de rehabilitación",
-                    "points": 20
-                },
-                {
-                    "text": "Centro de día",
-                    "points": 12
-                },
-                {
-                    "text": "Tienda de productos de apoyo",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona un problema que podría investigarse al observar que una comunidad está perdiendo habitantes.",
-            "answers": [
-                {
-                    "text": "Falta de empleo",
-                    "points": 35
-                },
-                {
-                    "text": "Emigración de jóvenes",
-                    "points": 25
-                },
-                {
-                    "text": "Inseguridad",
-                    "points": 20
-                },
-                {
-                    "text": "Pocas escuelas",
-                    "points": 12
-                },
-                {
-                    "text": "Falta de servicios",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué puede provocar que los resultados de una encuesta sean incorrectos?",
-            "answers": [
-                {
-                    "text": "Muestra no representativa",
+                    "text": "Personas ausentes",
                     "points": 35
                 },
                 {
@@ -815,46 +716,21 @@ window.QUESTION_BANK = {
                     "points": 25
                 },
                 {
-                    "text": "Preguntas confusas",
+                    "text": "Viviendas no localizadas",
                     "points": 20
+                },
+                {
+                    "text": "Zonas de difícil acceso",
+                    "points": 12
                 },
                 {
                     "text": "Errores de captura",
-                    "points": 12
-                },
-                {
-                    "text": "Personas que no responden",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Menciona una ventaja de realizar un censo nacional.",
-            "answers": [
-                {
-                    "text": "Contar habitantes",
-                    "points": 35
-                },
-                {
-                    "text": "Conocer edades",
-                    "points": 25
-                },
-                {
-                    "text": "Planear servicios",
-                    "points": 20
-                },
-                {
-                    "text": "Comparar regiones",
-                    "points": 12
-                },
-                {
-                    "text": "Distribuir recursos",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Por qué algunas personas podrían negarse a contestar una encuesta?",
+            "text": "¿Por qué alguien podría negarse a contestar una encuesta?",
             "answers": [
                 {
                     "text": "Desconfianza",
@@ -865,7 +741,7 @@ window.QUESTION_BANK = {
                     "points": 25
                 },
                 {
-                    "text": "Preocupación por privacidad",
+                    "text": "Privacidad",
                     "points": 20
                 },
                 {
@@ -879,82 +755,7 @@ window.QUESTION_BANK = {
             ]
         },
         {
-            "text": "¿Qué dificultad podría enfrentar un encuestador al visitar comunidades alejadas?",
-            "answers": [
-                {
-                    "text": "Transporte difícil",
-                    "points": 35
-                },
-                {
-                    "text": "Caminos en mal estado",
-                    "points": 25
-                },
-                {
-                    "text": "Falta de señal",
-                    "points": 20
-                },
-                {
-                    "text": "Clima adverso",
-                    "points": 12
-                },
-                {
-                    "text": "Distancias largas",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué dato sobre una ciudad podría cambiar mucho en diez años?",
-            "answers": [
-                {
-                    "text": "Cantidad de habitantes",
-                    "points": 35
-                },
-                {
-                    "text": "Edad promedio",
-                    "points": 25
-                },
-                {
-                    "text": "Número de viviendas",
-                    "points": 20
-                },
-                {
-                    "text": "Empleo",
-                    "points": 12
-                },
-                {
-                    "text": "Distribución por colonias",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué situación podría hacer que una proyección de población resulte equivocada?",
-            "answers": [
-                {
-                    "text": "Migración inesperada",
-                    "points": 35
-                },
-                {
-                    "text": "Pandemia",
-                    "points": 25
-                },
-                {
-                    "text": "Desastre natural",
-                    "points": 20
-                },
-                {
-                    "text": "Cambio fuerte en natalidad",
-                    "points": 12
-                },
-                {
-                    "text": "Crisis económica",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona una consecuencia de planificar una ciudad utilizando estadísticas desactualizadas.",
+            "text": "¿Qué pasa si se planea una ciudad con estadísticas desactualizadas?",
             "answers": [
                 {
                     "text": "Escuelas insuficientes",
@@ -965,40 +766,240 @@ window.QUESTION_BANK = {
                     "points": 25
                 },
                 {
-                    "text": "Falta de agua",
+                    "text": "Transporte rebasado",
                     "points": 20
                 },
                 {
-                    "text": "Transporte inadecuado",
+                    "text": "Recursos mal repartidos",
                     "points": 12
                 },
                 {
-                    "text": "Mala distribución de recursos",
+                    "text": "Falta de agua",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué dato estadístico consultarías para saber si una población está envejeciendo?",
+            "text": "Menciona un área donde se usa la evidencia demográfica.",
             "answers": [
                 {
-                    "text": "Porcentaje de mayores de 65 años",
+                    "text": "Salud pública",
                     "points": 35
                 },
                 {
-                    "text": "Edad mediana",
+                    "text": "Educación",
                     "points": 25
                 },
                 {
-                    "text": "Pirámide de edades",
+                    "text": "Planeación urbana",
                     "points": 20
                 },
                 {
-                    "text": "Índice de envejecimiento",
+                    "text": "Economía",
                     "points": 12
                 },
                 {
-                    "text": "Proporción de jóvenes",
+                    "text": "Políticas públicas",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "¿Qué negocio necesita conocer las edades de una zona antes de abrir?",
+            "answers": [
+                {
+                    "text": "Farmacia",
+                    "points": 35
+                },
+                {
+                    "text": "Guardería",
+                    "points": 25
+                },
+                {
+                    "text": "Tienda de ropa",
+                    "points": 20
+                },
+                {
+                    "text": "Juguetería",
+                    "points": 12
+                },
+                {
+                    "text": "Gimnasio",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Menciona un problema de una ciudad que crece sin planeación.",
+            "answers": [
+                {
+                    "text": "Tráfico",
+                    "points": 35
+                },
+                {
+                    "text": "Falta de vivienda",
+                    "points": 25
+                },
+                {
+                    "text": "Escasez de agua",
+                    "points": 20
+                },
+                {
+                    "text": "Hospitales saturados",
+                    "points": 12
+                },
+                {
+                    "text": "Escuelas insuficientes",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Menciona una profesión que trabaje con datos demográficos.",
+            "answers": [
+                {
+                    "text": "Estadístico",
+                    "points": 35
+                },
+                {
+                    "text": "Urbanista",
+                    "points": 25
+                },
+                {
+                    "text": "Economista",
+                    "points": 20
+                },
+                {
+                    "text": "Médico de salud pública",
+                    "points": 12
+                },
+                {
+                    "text": "Ingeniero en sistemas",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Según la lección del Censo 2020, ¿qué necesita un dato para ser útil?",
+            "answers": [
+                {
+                    "text": "Fuente",
+                    "points": 35
+                },
+                {
+                    "text": "Fecha",
+                    "points": 25
+                },
+                {
+                    "text": "Cobertura",
+                    "points": 20
+                },
+                {
+                    "text": "Población objetivo",
+                    "points": 12
+                },
+                {
+                    "text": "Cómo se obtuvo",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Tepic creció en más de 45 mil habitantes entre 2010 y 2020. ¿Qué van a necesitar?",
+            "answers": [
+                {
+                    "text": "Vivienda",
+                    "points": 35
+                },
+                {
+                    "text": "Agua",
+                    "points": 25
+                },
+                {
+                    "text": "Transporte",
+                    "points": 20
+                },
+                {
+                    "text": "Escuelas",
+                    "points": 12
+                },
+                {
+                    "text": "Clínicas",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Además del total de habitantes, ¿qué hay que revisar antes de decidir dónde construir servicios?",
+            "answers": [
+                {
+                    "text": "Edad de la población",
+                    "points": 35
+                },
+                {
+                    "text": "Dónde viven",
+                    "points": 25
+                },
+                {
+                    "text": "Vivienda",
+                    "points": 20
+                },
+                {
+                    "text": "Movilidad",
+                    "points": 12
+                },
+                {
+                    "text": "Cuánto crece la zona",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Menciona una ventaja de la investigación demográfica.",
+            "answers": [
+                {
+                    "text": "Planificar servicios",
+                    "points": 35
+                },
+                {
+                    "text": "Conocer a la población",
+                    "points": 25
+                },
+                {
+                    "text": "Decidir con evidencia",
+                    "points": 20
+                },
+                {
+                    "text": "Identificar necesidades",
+                    "points": 12
+                },
+                {
+                    "text": "Hacer proyecciones",
+                    "points": 8
+                }
+            ]
+        },
+        {
+            "text": "Menciona un método para investigar a una población.",
+            "answers": [
+                {
+                    "text": "Censos",
+                    "points": 35
+                },
+                {
+                    "text": "Encuestas",
+                    "points": 25
+                },
+                {
+                    "text": "Entrevistas",
+                    "points": 20
+                },
+                {
+                    "text": "Observación",
+                    "points": 12
+                },
+                {
+                    "text": "Experimentos",
                     "points": 8
                 }
             ]

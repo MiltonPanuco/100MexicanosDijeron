@@ -1,14 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
 
     const defaultQuestions = window.QUESTION_BANK.normal;
-    const wildcardQuestions = window.QUESTION_BANK.wildcard;
-    const wildcardQuestionList = Object.entries(wildcardQuestions).flatMap(([category, questions]) =>
-        questions.map((question, index) => ({
-            ...question,
-            wildcardCategory: category,
-            wildcardId: `${category}:${index}`
-        }))
-    );
+    const BOARD_SLOTS = 8;
 
     // ================== CANAL ==================
     const bc = new BroadcastChannel('100_mexicanos_dijeron_channel');
@@ -27,14 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pendingPoints: null,
         roundPoints: 0,
         usedQuestionIndexes: [],
-        usedWildcardQuestionIds: [],
-        lastScoreChange: null,
-        tournamentTeams: createDefaultTournamentTeams(),
-        bracketSlots: {
-            semifinal: Array(4).fill(null),
-            final: Array(2).fill(null),
-            champion: [null]
-        }
+        lastScoreChange: null
     };
 
     // ================== SONIDOS ==================
@@ -44,38 +30,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const soundRepeated = new Audio('sounds/repeated.mp3');
     let renderedStrikes = 0;
     let strikeOverlayTimer;
-    let selectedMatchTeamIds = [];
-    let selectedMatchRound = null;
-    let isTournamentShuffling = false;
-    let questionListMode = 'normal';
-
-    function createDefaultTournamentTeams() {
-        return Array.from({ length: 8 }, (_, index) => ({
-            id: index + 1,
-            name: `Equipo ${index + 1}`,
-            wildcardStatus: 'available'
-        }));
-    }
-
-    function sanitizeTournamentTeams(teams) {
-        const statuses = new Set(['available', 'used', 'expired']);
-        const usedIds = new Set();
-        return createDefaultTournamentTeams().map((fallback, index) => {
-            const team = teams?.[index];
-            const candidateId = Number.isInteger(team?.id) && team.id > 0 ? team.id : null;
-            const fallbackId = Array.from({ length: 8 }, (_, teamIndex) => teamIndex + 1)
-                .find(value => !usedIds.has(value));
-            const id = candidateId !== null && !usedIds.has(candidateId) ? candidateId : fallbackId;
-            usedIds.add(id);
-            return {
-                id,
-                name: typeof team?.name === 'string' && team.name.trim()
-                    ? team.name.trim().slice(0, 40)
-                    : fallback.name,
-                wildcardStatus: statuses.has(team?.wildcardStatus) ? team.wildcardStatus : 'available'
-            };
-        });
-    }
+    let renderedBoardKey = null;
+    let questionFilter = '';
 
     function playSound(audio) {
         audio.currentTime = 0;
@@ -84,14 +40,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function resetStoredDataOnce() {
         // ponytail: cambia esta versión únicamente cuando se requiera otro reinicio deliberado de datos.
-        const resetVersion = '2026-10-22-demografia-reset-3';
+        // Al cambiar el banco de preguntas se limpian las marcas de "usada"; las preguntas creadas a mano se conservan.
+        const resetVersion = '2026-12-02-banco-estilo-programa';
         try {
             if (localStorage.getItem('mexicanos_data_version') === resetVersion) return;
             localStorage.removeItem('mexicanos_questions');
-            localStorage.removeItem('mexicanos_custom_questions');
-            localStorage.removeItem('mexicanos_tournament');
             sessionStorage.removeItem('mexicanos_used_questions');
-            sessionStorage.removeItem('mexicanos_used_wildcards');
             localStorage.setItem('mexicanos_data_version', resetVersion);
         } catch {
             // El juego sigue funcionando con el estado en memoria si el navegador bloquea el almacenamiento.
@@ -104,11 +58,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const homeScreen = document.getElementById('home-screen');
     const controlScreen = document.getElementById('control-screen');
     const gameScreen = document.getElementById('game-screen');
-    const tournamentScreen = document.getElementById('tournament-screen');
 
     const urlParams = new URLSearchParams(window.location.search);
     const screenType = urlParams.get('screen');
-    const screenTitles = { control: 'Control', game: 'Juego', tournament: 'Torneo' };
+    const screenTitles = { control: 'Control', game: 'Juego' };
     document.title = `100 Mexicanos Dijeron · ${screenTitles[screenType] || 'Inicio'}`;
 
     const openScreen = (type) => {
@@ -119,6 +72,13 @@ document.addEventListener('DOMContentLoaded', () => {
         button.addEventListener('click', () => openScreen(button.dataset.openScreen));
     });
 
+    if (!screenType) {
+        // Portada: las opciones se destapan una por una como respuestas del tablero.
+        document.querySelectorAll('.home-slot').forEach((slot, index) => {
+            setTimeout(() => slot.classList.add('revealed'), 700 + index * 450);
+        });
+    }
+
     if (screenType === 'control') {
         homeScreen.classList.add('hidden');
         controlScreen.classList.remove('hidden');
@@ -127,10 +87,6 @@ document.addEventListener('DOMContentLoaded', () => {
         homeScreen.classList.add('hidden');
         gameScreen.classList.remove('hidden');
         initGame();
-    } else if (screenType === 'tournament') {
-        homeScreen.classList.add('hidden');
-        tournamentScreen.classList.remove('hidden');
-        initTournament();
     }
 
     // ================== BROADCAST ==================
@@ -140,34 +96,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (!event.data || typeof event.data !== 'object') return;
-        if (event.data?.type === 'match_selection') {
-            if (screenType !== 'control' || !Array.isArray(event.data.teamIds) || event.data.teamIds.length !== 2) return;
-            const selectedTeams = event.data.teamIds.map(id => gameState.tournamentTeams.find(team => team.id === id));
-            if (selectedTeams.some(team => !team) || selectedTeams[0].id === selectedTeams[1].id) return;
-
-            gameState.team1Name = selectedTeams[0].name;
-            gameState.team2Name = selectedTeams[1].name;
-            gameState.team1Score = 0;
-            gameState.team2Score = 0;
-            gameState.currentQuestionIndex = null;
-            gameState.currentQuestionData = null;
-            gameState.revealedAnswers = [];
-            gameState.strikes = 0;
-            gameState.pendingPoints = null;
-            gameState.roundPoints = 0;
-            gameState.lastScoreChange = null;
-            syncControl(`Partido cargado: ${selectedTeams[0].name} vs ${selectedTeams[1].name}.`);
-            return;
-        }
-        if (event.data?.type === 'tournament_update') {
-            if (!Array.isArray(event.data.teams) || event.data.teams.length !== 8) return;
-            gameState.tournamentTeams = sanitizeTournamentTeams(event.data.teams);
-            gameState.bracketSlots = normalizeBracketSlots(event.data.bracketSlots, gameState.tournamentTeams);
-            saveTournamentState();
-            if (screenType === 'control') renderControl();
-            if (screenType === 'tournament') renderTournament();
-            return;
-        }
         if (!Array.isArray(event.data.questions)) return;
         gameState = { ...gameState, ...event.data };
         gameState.team1Name = typeof gameState.team1Name === 'string' ? gameState.team1Name.slice(0, 40) : 'Equipo 1';
@@ -176,16 +104,12 @@ document.addEventListener('DOMContentLoaded', () => {
         gameState.team2Score = Number.isInteger(gameState.team2Score) && gameState.team2Score >= 0 ? gameState.team2Score : 0;
         gameState.revealedAnswers = Array.isArray(gameState.revealedAnswers) ? gameState.revealedAnswers : [];
         gameState.usedQuestionIndexes = Array.isArray(gameState.usedQuestionIndexes) ? gameState.usedQuestionIndexes : [];
-        gameState.usedWildcardQuestionIds = Array.isArray(gameState.usedWildcardQuestionIds) ? gameState.usedWildcardQuestionIds : [];
         gameState.lastScoreChange ??= null;
         gameState.currentQuestionData ??= gameState.currentQuestionIndex !== null
             ? gameState.questions[gameState.currentQuestionIndex]
             : null;
-        gameState.tournamentTeams = sanitizeTournamentTeams(gameState.tournamentTeams);
-        gameState.bracketSlots = normalizeBracketSlots(gameState.bracketSlots, gameState.tournamentTeams);
         if (screenType === 'control') renderControl();
         if (screenType === 'game') renderGame();
-        if (screenType === 'tournament') renderTournament();
     };
 
     const broadcast = () => bc.postMessage(gameState);
@@ -196,6 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function syncControl(message) {
+        saveTeams();
         broadcast();
         renderControl();
         if (message) announce(message);
@@ -213,11 +138,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function initControl() {
         loadQuestions();
         loadUsedQuestions();
-        loadTournamentState();
+        loadTeams();
         buildModalInputs();
-        buildTournamentTeamInputs();
         renderControl();
         bindControlEvents();
+        setupLivePreview();
+        bc.postMessage(gameState);
     }
 
     function bindControlEvents() {
@@ -225,26 +151,49 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('reset-round-btn').onclick = resetRound;
         document.getElementById('repeated-btn').onclick = () => playSound(soundRepeated);
         document.getElementById('prepare-question-btn').onclick = prepareNextQuestion;
-        document.getElementById('wildcard-team').onchange = renderWildcardControls;
-        document.getElementById('toggle-wildcard-btn').onclick = toggleWildcardStatus;
-        document.getElementById('save-tournament-btn').onclick = saveTournamentConfiguration;
+        document.getElementById('reset-scores-btn').onclick = resetScores;
+
+        ['team1-name-input', 'team2-name-input'].forEach(id => {
+            const input = document.getElementById(id);
+            input.addEventListener('keydown', event => {
+                if (event.key === 'Enter') input.blur();
+            });
+            input.addEventListener('change', saveTeamNames);
+        });
+
+        document.querySelectorAll('[data-adjust-team]').forEach(button => {
+            button.onclick = () => adjustScore(Number(button.dataset.adjustTeam), Number(button.dataset.delta));
+        });
+
+        document.querySelectorAll('[data-set-team]').forEach(form => {
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                const team = Number(form.dataset.setTeam);
+                const input = document.getElementById(`team${team}-score-input`);
+                const value = Number(input.value);
+                if (input.value === '' || !Number.isInteger(value) || value < 0 || value > 99999) {
+                    announce('Escribe un puntaje entero entre 0 y 99999.');
+                    input.focus();
+                    return;
+                }
+                input.value = '';
+                setScore(team, value);
+            });
+        });
+
+        document.getElementById('question-search').addEventListener('input', event => {
+            questionFilter = event.target.value.trim().toLowerCase();
+            renderQuestionList();
+        });
+
+        document.addEventListener('keydown', handleShortcut);
 
         document.getElementById('questions-list').onclick = (e) => {
             const question = e.target.closest('[data-question-index]');
             if (!question) return;
-            const index = Number(question.dataset.questionIndex);
-            if (question.dataset.questionType === 'wildcard') selectWildcardQuestion(index);
-            else selectQuestion(index);
+            selectQuestion(Number(question.dataset.questionIndex));
         };
 
-        document.querySelector('.question-tabs').onclick = event => {
-            const tab = event.target.closest('[data-question-list]');
-            if (!tab) return;
-            questionListMode = tab.dataset.questionList;
-            renderQuestionList();
-        };
-
-        // Botones de asignación de puntos finales (Unificados)
         document.getElementById('give-team1-points').onclick = () => addPoints(1);
         document.getElementById('give-team2-points').onclick = () => addPoints(2);
         document.getElementById('undo-points-btn').onclick = undoLastPoints;
@@ -325,25 +274,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function buildTournamentTeamInputs() {
-        const container = document.getElementById('tournament-team-inputs');
-        container.innerHTML = '';
-        gameState.tournamentTeams.forEach((team, index) => {
-            const input = document.createElement('input');
-            input.id = `tournament-team-${index}`;
-            input.type = 'text';
-            input.maxLength = 40;
-            input.value = team.name;
-            input.setAttribute('aria-label', `Nombre del equipo ${index + 1}`);
-            container.appendChild(input);
-        });
-    }
-
     function renderControl() {
         const hasActiveQuestion = Boolean(gameState.currentQuestionData);
         document.getElementById('active-game-placeholder').classList.toggle('hidden', hasActiveQuestion);
         document.getElementById('active-game-controls').classList.toggle('hidden', !hasActiveQuestion);
-        document.getElementById('current-match-label').textContent = `${gameState.team1Name} vs ${gameState.team2Name}`;
         document.getElementById('team1-score').textContent = gameState.team1Score;
         document.getElementById('team2-score').textContent = gameState.team2Score;
         document.getElementById('round-points-display').textContent = gameState.roundPoints;
@@ -352,131 +286,132 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('repeated-btn').disabled = !hasActiveQuestion;
         document.getElementById('prepare-question-btn').disabled = !hasActiveQuestion;
 
-        renderQuestionList();
+        ['team1', 'team2'].forEach(team => {
+            const input = document.getElementById(`${team}-name-input`);
+            if (document.activeElement !== input) input.value = gameState[`${team}Name`];
+        });
 
+        renderQuestionList();
         renderActiveQuestionControl();
         renderAssignPointsBox();
         renderStrikesControl();
         renderUndoPointsButton();
-        renderTournamentConfiguration();
-        renderWildcardControls();
     }
 
     function renderQuestionList() {
         const list = document.getElementById('questions-list');
         const listScroll = list.parentElement.scrollTop;
-        const isWildcardList = questionListMode === 'wildcard';
-        const questions = isWildcardList ? wildcardQuestionList : gameState.questions;
         list.innerHTML = '';
+        const usedCount = gameState.usedQuestionIndexes.length;
+        document.getElementById('questions-count').textContent = `Preguntas · ${usedCount}/${gameState.questions.length} usadas`;
 
-        document.querySelectorAll('[data-question-list]').forEach(tab => {
-            const selected = tab.dataset.questionList === questionListMode;
-            tab.classList.toggle('question-tab--active', selected);
-            tab.setAttribute('aria-selected', String(selected));
-        });
-        document.getElementById('normal-questions-tab').textContent = `Normales (${gameState.questions.length})`;
-        document.getElementById('wildcard-questions-tab').textContent = `Comodines (${wildcardQuestionList.length})`;
-        document.getElementById('add-question-btn').classList.toggle('hidden', isWildcardList);
-
-        questions.forEach((question, index) => {
+        gameState.questions.forEach((question, index) => {
+            if (questionFilter && !question.text.toLowerCase().includes(questionFilter)) return;
             const button = document.createElement('button');
-            const isUsed = isWildcardList
-                ? gameState.usedWildcardQuestionIds.includes(question.wildcardId)
-                : gameState.usedQuestionIndexes.includes(index);
-            const isActive = isWildcardList
-                ? gameState.currentQuestionData?.wildcardId === question.wildcardId
-                : gameState.currentQuestionIndex === index;
-            button.className = `question-item ${isWildcardList ? 'question-item--wildcard' : ''} ${isActive ? 'question-item--active' : ''} ${isUsed ? 'question-item--used' : ''}`;
+            const isUsed = gameState.usedQuestionIndexes.includes(index);
+            const isActive = gameState.currentQuestionIndex === index;
+            button.className = `question-item ${isActive ? 'question-item--active' : ''} ${isUsed ? 'question-item--used' : ''}`;
             button.type = 'button';
             button.dataset.questionIndex = String(index);
-            button.dataset.questionType = isWildcardList ? 'wildcard' : 'normal';
             button.setAttribute('aria-current', isActive ? 'true' : 'false');
-            button.setAttribute('aria-label', `${isWildcardList ? `${question.wildcardCategory}. ` : `${index + 1}. `}${question.text}${isUsed ? ', pregunta usada' : ''}`);
-
-            if (isWildcardList) {
-                const content = document.createElement('span');
-                const category = document.createElement('span');
-                const text = document.createElement('span');
-                content.className = 'question-item__content';
-                category.className = 'question-item__category';
-                category.textContent = question.wildcardCategory;
-                text.textContent = question.text;
-                content.append(category, text);
-                button.appendChild(content);
-            } else {
-                button.textContent = `${index + 1}. ${question.text}`;
-            }
+            button.setAttribute('aria-label', `${index + 1}. ${question.text}${isUsed ? ', pregunta usada' : ''}`);
+            const number = document.createElement('span');
+            const text = document.createElement('span');
+            number.className = 'question-item__number';
+            number.textContent = index + 1;
+            text.className = 'question-item__text';
+            text.textContent = question.text;
+            button.append(number, text);
             list.appendChild(button);
         });
+        if (!list.children.length) {
+            const empty = document.createElement('p');
+            empty.className = 'ctl-help';
+            empty.textContent = 'Ninguna pregunta coincide con la búsqueda.';
+            list.appendChild(empty);
+        }
         list.parentElement.scrollTop = listScroll;
     }
 
-    function renderTournamentConfiguration() {
-        gameState.tournamentTeams.forEach((team, index) => {
-            const input = document.getElementById(`tournament-team-${index}`);
-            if (input && document.activeElement !== input) input.value = team.name;
-        });
+    function saveTeamNames() {
+        gameState.team1Name = document.getElementById('team1-name-input').value.trim().slice(0, 40) || 'Equipo 1';
+        gameState.team2Name = document.getElementById('team2-name-input').value.trim().slice(0, 40) || 'Equipo 2';
+        syncControl(`Equipos: ${gameState.team1Name} vs ${gameState.team2Name}.`);
     }
 
-    function renderWildcardControls() {
-        const teamSelect = document.getElementById('wildcard-team');
-        const previousTeam = teamSelect.value;
-        teamSelect.innerHTML = '';
+    function setupLivePreview() {
+        const preview = document.getElementById('live-preview');
+        const screen = document.getElementById('live-preview-screen');
+        const frame = document.getElementById('live-preview-frame');
+        const toggle = document.getElementById('preview-toggle-btn');
 
-        gameState.tournamentTeams.forEach((team, index) => {
-            const option = document.createElement('option');
-            option.value = String(index);
-            option.textContent = `${team.name} — ${team.wildcardStatus === 'available' ? 'Disponible' : team.wildcardStatus === 'used' ? 'Usado' : 'Perdido'}`;
-            teamSelect.appendChild(option);
-        });
+        const setCollapsed = collapsed => {
+            preview.classList.toggle('live-preview--collapsed', collapsed);
+            toggle.textContent = collapsed ? 'Mostrar' : 'Ocultar';
+            toggle.setAttribute('aria-expanded', String(!collapsed));
+            // La miniatura solo se carga mientras está visible.
+            if (!collapsed && !frame.getAttribute('src')) frame.src = `${window.location.pathname}?screen=game`;
+            if (collapsed) frame.removeAttribute('src');
+            try { localStorage.setItem('mexicanos_preview_hidden', collapsed ? '1' : '0'); } catch { }
+        };
 
-        if ([...teamSelect.options].some(option => option.value === previousTeam)) {
-            teamSelect.value = previousTeam;
+        new ResizeObserver(() => {
+            screen.style.setProperty('--preview-scale', String(screen.clientWidth / 1600));
+        }).observe(screen);
+
+        toggle.onclick = () => setCollapsed(!preview.classList.contains('live-preview--collapsed'));
+
+        let hidden = false;
+        try { hidden = localStorage.getItem('mexicanos_preview_hidden') === '1'; } catch { }
+        setCollapsed(hidden);
+    }
+
+    function teamName(team) {
+        return team === 1 ? gameState.team1Name : gameState.team2Name;
+    }
+
+    function setScore(team, value) {
+        const key = `team${team}Score`;
+        const clean = Math.max(0, Math.min(99999, Math.round(value)));
+        if (clean === gameState[key]) return;
+        gameState[key] = clean;
+        // Un ajuste manual invalida el "deshacer" de la última asignación.
+        gameState.lastScoreChange = null;
+        syncControl(`Puntaje de ${teamName(team)} ajustado a ${clean}.`);
+    }
+
+    function adjustScore(team, delta) {
+        if (!Number.isInteger(delta)) return;
+        setScore(team, gameState[`team${team}Score`] + delta);
+    }
+
+    function handleShortcut(event) {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.target instanceof Element && event.target.closest('input, textarea, select, button[type="submit"]')) return;
+        if (!document.getElementById('question-modal').classList.contains('hidden')) return;
+        if (!gameState.currentQuestionData) return;
+
+        const key = event.key.toLowerCase();
+        if (/^[1-8]$/.test(key)) {
+            const index = Number(key) - 1;
+            const answer = gameState.currentQuestionData.answers[index];
+            if (answer) revealAnswer(index, answer.points);
+        } else if (key === 'x') {
+            addStrike();
+        } else if (key === 'r') {
+            playSound(soundRepeated);
+        } else {
+            return;
         }
-
-        const status = document.getElementById('wildcard-team-status');
-        status.innerHTML = '';
-        gameState.tournamentTeams.forEach(team => {
-            const chip = document.createElement('span');
-            chip.className = `wildcard-status wildcard-status--${team.wildcardStatus}`;
-            chip.textContent = `${team.name}: ${team.wildcardStatus === 'available' ? '★' : team.wildcardStatus === 'used' ? '✓' : '×'}`;
-            status.appendChild(chip);
-        });
-
-        const available = gameState.tournamentTeams.filter(team => team.wildcardStatus === 'available').length;
-        document.getElementById('wildcard-available-count').textContent = `${available} disponible${available === 1 ? '' : 's'}`;
-
-        const selectedTeam = gameState.tournamentTeams[Number(teamSelect.value)];
-        const button = document.getElementById('toggle-wildcard-btn');
-        button.disabled = !selectedTeam || selectedTeam.wildcardStatus === 'expired';
-        button.textContent = selectedTeam?.wildcardStatus === 'available' ? 'Marcar como usado' : 'Restaurar comodín';
-
-        const note = document.getElementById('wildcard-note');
-        note.textContent = selectedTeam?.wildcardStatus === 'expired'
-            ? 'Este comodín se perdió al comenzar la final.'
-            : selectedTeam?.wildcardStatus === 'used'
-                ? `${selectedTeam.name} ya no tiene comodín. Puedes restaurarlo si fue un error.`
-                : `${selectedTeam?.name || 'El equipo'} todavía tiene su comodín.`;
+        event.preventDefault();
     }
 
-    function saveTournamentConfiguration() {
-        gameState.tournamentTeams = gameState.tournamentTeams.map((team, index) => ({
-            ...team,
-            name: document.getElementById(`tournament-team-${index}`).value.trim().slice(0, 40) || `Equipo ${index + 1}`
-        }));
-        saveTournamentState();
-        syncControl('Nombres de los ocho equipos guardados.');
-    }
-
-    function toggleWildcardStatus() {
-        const teamIndex = Number(document.getElementById('wildcard-team').value);
-        const team = gameState.tournamentTeams[teamIndex];
-        if (!team || team.wildcardStatus === 'expired') return;
-        team.wildcardStatus = team.wildcardStatus === 'available' ? 'used' : 'available';
-        saveTournamentState();
-        syncControl(team.wildcardStatus === 'used'
-            ? `${team.name} quedó marcado sin comodín.`
-            : `Comodín de ${team.name} restaurado.`);
+    function resetScores() {
+        if (!confirm('¿Poner ambos marcadores en cero?')) return;
+        gameState.team1Score = 0;
+        gameState.team2Score = 0;
+        gameState.lastScoreChange = null;
+        syncControl('Marcadores reiniciados a cero.');
     }
 
     function selectQuestion(index) {
@@ -492,27 +427,11 @@ document.addEventListener('DOMContentLoaded', () => {
         syncControl(`Pregunta ${index + 1} cargada. Revela respuestas o registra strikes.`);
     }
 
-    function selectWildcardQuestion(index) {
-        const question = wildcardQuestionList[index];
-        if (!Number.isInteger(index) || !question) return;
-        playSound(soundQuestion);
-        gameState.currentQuestionIndex = null;
-        gameState.currentQuestionData = question;
-        if (!gameState.usedWildcardQuestionIds.includes(question.wildcardId)) {
-            gameState.usedWildcardQuestionIds.push(question.wildcardId);
-            sessionStorage.setItem('mexicanos_used_wildcards', JSON.stringify(gameState.usedWildcardQuestionIds));
-        }
-        resetRoundState();
-        syncControl(`Comodín · ${question.wildcardCategory}: pregunta cargada.`);
-    }
-
     function renderActiveQuestionControl() {
         if (!gameState.currentQuestionData) return;
 
         const q = gameState.currentQuestionData;
         document.getElementById('active-question-title').textContent = q.text;
-        document.getElementById('team1-score-display').textContent = gameState.team1Name;
-        document.getElementById('team2-score-display').textContent = gameState.team2Name;
 
         const list = document.getElementById('active-answers-list');
         list.innerHTML = '';
@@ -521,12 +440,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const isRevealed = gameState.revealedAnswers.includes(i);
             const btn = document.createElement('button');
             btn.className = `control-answer ${isRevealed ? 'control-answer--revealed' : ''}`;
+            const number = document.createElement('span');
             const label = document.createElement('span');
             const points = document.createElement('span');
+            number.className = 'control-answer__number';
+            number.textContent = isRevealed ? '✓' : i + 1;
+            label.className = 'control-answer__text';
             label.textContent = a.text;
+            points.className = 'control-answer__points';
             points.textContent = a.points;
-            points.className = 'bg-black/30 px-2 py-0.5 rounded';
-            btn.append(label, points);
+            btn.append(number, label, points);
             btn.type = 'button';
             btn.disabled = isRevealed;
             btn.setAttribute('aria-label', isRevealed
@@ -552,10 +475,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderStrikesControl() {
         const strikesDiv = document.getElementById('strikes-display');
         strikesDiv.innerHTML = '';
-        const label = document.createElement('span');
-        label.className = gameState.strikes ? 'text-red-500' : 'text-slate-500 text-lg font-normal';
-        label.textContent = gameState.strikes ? 'X'.repeat(gameState.strikes) : 'Ninguno';
-        strikesDiv.appendChild(label);
+        strikesDiv.setAttribute('aria-label', `Strikes: ${gameState.strikes} de 3 (${'X'.repeat(gameState.strikes) || 'ninguno'})`);
+        for (let i = 1; i <= 3; i++) {
+            const mark = document.createElement('span');
+            mark.className = `strike-pip ${i <= gameState.strikes ? 'strike-pip--on' : ''}`;
+            mark.textContent = 'X';
+            strikesDiv.appendChild(mark);
+        }
     }
 
     function renderUndoPointsButton() {
@@ -576,7 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
         gameState.currentQuestionIndex = null;
         gameState.currentQuestionData = null;
         resetRoundState();
-        syncControl('Pregunta cerrada. Elige la siguiente pregunta o usa un comodín.');
+        syncControl('Pregunta cerrada. Elige la siguiente pregunta.');
     }
 
     function addStrike() {
@@ -601,10 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
         gameState.roundPoints += points;
         playSound(soundReveal);
 
-        const totalAnswers = gameState.currentQuestionData.answers.length;
-
-        // Si se revelaron todas o si ya tenían 3 strikes y el otro equipo robó con éxito
-        if (gameState.revealedAnswers.length === totalAnswers) {
+        if (gameState.revealedAnswers.length === gameState.currentQuestionData.answers.length) {
             gameState.pendingPoints = gameState.roundPoints;
         }
 
@@ -642,217 +565,106 @@ document.addEventListener('DOMContentLoaded', () => {
         syncControl(`Asignación corregida. Vuelve a elegir quién recibe ${change.points} puntos.`);
     }
 
-    // ================== TORNEO ==================
-    function initTournament() {
-        loadTournamentState();
-        renderTournament();
-        document.getElementById('shuffle-teams-btn').onclick = animateTournamentShuffle;
-        document.querySelector('.tournament-bracket').onclick = handleBracketPick;
-        document.querySelector('.tournament-bracket').onchange = handleBracketSlotChange;
-        bc.postMessage('request_state');
-    }
-
-    function renderTournament(teams = gameState.tournamentTeams) {
-        const shuffleButton = document.getElementById('shuffle-teams-btn');
-        const tournamentStarted = Object.values(gameState.bracketSlots).some(slots => slots.some(id => id !== null));
-        const semifinalIds = new Set(gameState.bracketSlots.semifinal.filter(id => id !== null));
-        const finalIds = new Set(gameState.bracketSlots.final.filter(id => id !== null));
-        const championId = gameState.bracketSlots.champion[0];
-        const trackedIds = new Set(selectedMatchTeamIds);
-        shuffleButton.disabled = isTournamentShuffling || tournamentStarted;
-        shuffleButton.title = tournamentStarted
-            ? 'El torneo ya tiene resultados registrados'
-            : 'Mezcla los ocho equipos antes de iniciar el torneo';
-
-        document.querySelectorAll('.bracket-team').forEach((node, index) => {
-            const team = teams[index];
-            node.textContent = team.name;
-            node.dataset.wildcard = team.wildcardStatus;
-            node.dataset.teamId = String(team.id);
-            node.disabled = false;
-            const isSelected = selectedMatchRound === 'quarterfinal' && selectedMatchTeamIds.includes(team.id);
-            node.classList.toggle('bracket-node--selected', isSelected);
-            node.classList.toggle('bracket-node--path-out', semifinalIds.has(team.id));
-            node.classList.toggle('bracket-node--tracked', trackedIds.has(team.id));
-            node.setAttribute('aria-pressed', String(isSelected));
-            node.setAttribute('aria-label', `${team.name}, comodín ${team.wildcardStatus === 'available' ? 'disponible' : team.wildcardStatus === 'used' ? 'usado' : 'perdido'}`);
-        });
-
-        document.querySelectorAll('[data-slot-round]').forEach(node => {
-            const round = node.dataset.slotRound;
-            const index = Number(node.dataset.slotIndex);
-            const selectedId = gameState.bracketSlots[round][index];
-            const selectedInRound = new Set(gameState.bracketSlots[round].filter((id, slotIndex) => id !== null && slotIndex !== index));
-            const select = node.querySelector('.bracket-slot-select');
-            const pick = node.querySelector('.bracket-pick');
-            const placeholder = document.createElement('option');
-            placeholder.value = '';
-            placeholder.textContent = round === 'semifinal' ? `Ganador ${index + 1}` : round === 'final' ? `Finalista ${index + 1}` : 'Elegir campeón';
-            select.innerHTML = '';
-            select.appendChild(placeholder);
-            teams.forEach(team => {
-                const option = document.createElement('option');
-                option.value = String(team.id);
-                option.textContent = team.name;
-                option.disabled = selectedInRound.has(team.id);
-                select.appendChild(option);
-            });
-            select.value = selectedId === null ? '' : String(selectedId);
-            node.dataset.teamId = selectedId === null ? '' : String(selectedId);
-            node.classList.toggle('bracket-node--selected', selectedMatchRound === round && selectedId !== null && selectedMatchTeamIds.includes(selectedId));
-            node.classList.toggle('bracket-node--path-in', selectedId !== null);
-            node.classList.toggle('bracket-node--path-out', selectedId !== null && (
-                (round === 'semifinal' && finalIds.has(selectedId)) ||
-                (round === 'final' && championId === selectedId)
-            ));
-            node.classList.toggle('bracket-node--tracked', selectedId !== null && trackedIds.has(selectedId));
-            if (pick) {
-                pick.disabled = selectedId === null;
-                pick.setAttribute('aria-label', selectedId === null ? 'Primero selecciona un equipo' : `Elegir ${teams.find(team => team.id === selectedId)?.name || 'equipo'} para el partido`);
-            }
-        });
-
-        document.querySelectorAll('.bracket-match').forEach(match => {
-            match.classList.toggle('bracket-match--route', Boolean(match.querySelector('.bracket-node--path-out')));
-            match.classList.toggle('bracket-match--tracked', Boolean(match.querySelector('.bracket-node--tracked')));
-        });
-        document.querySelectorAll('.bracket-round:not(.bracket-round--teams)').forEach(round => {
-            round.classList.toggle('bracket-round--has-route', Boolean(round.querySelector('.bracket-node--path-in')));
-            round.classList.toggle('bracket-round--tracked-route', Boolean(round.querySelector('.bracket-node--tracked')));
-        });
-    }
-
-    function handleBracketSlotChange(event) {
-        const select = event.target.closest('.bracket-slot-select');
-        if (!select) return;
-        const node = select.closest('[data-slot-round]');
-        const value = select.value === '' ? null : Number(select.value);
-        gameState.bracketSlots[node.dataset.slotRound][Number(node.dataset.slotIndex)] = value;
-        saveTournamentState();
-        broadcastTournamentUpdate();
-        renderTournament();
-    }
-
-    function handleBracketPick(event) {
-        const trigger = event.target.closest('.bracket-team, .bracket-pick');
-        if (!trigger || trigger.disabled) return;
-        const node = trigger.classList.contains('bracket-team') ? trigger : trigger.closest('[data-slot-round]');
-        const round = trigger.classList.contains('bracket-team') ? 'quarterfinal' : node.dataset.slotRound;
-        const teamId = Number(node.dataset.teamId);
-        if (!Number.isInteger(teamId)) return;
-
-        if (selectedMatchRound !== null && selectedMatchRound !== round) selectedMatchTeamIds = [];
-        selectedMatchRound = round;
-
-        if (selectedMatchTeamIds.includes(teamId)) {
-            selectedMatchTeamIds = selectedMatchTeamIds.filter(id => id !== teamId);
-        } else {
-            selectedMatchTeamIds = selectedMatchTeamIds.length < 2 ? [...selectedMatchTeamIds, teamId] : [teamId];
-        }
-        if (selectedMatchTeamIds.length === 0) selectedMatchRound = null;
-
-        renderTournament();
-        if (selectedMatchTeamIds.length !== 2) {
-            document.getElementById('tournament-match-status').textContent = selectedMatchTeamIds.length === 1
-                ? 'Selecciona el segundo equipo del enfrentamiento.'
-                : 'Selecciona dos equipos de la misma ronda para enviarlos al juego.';
-            return;
-        }
-
-        if (selectedMatchRound === 'final') {
-            gameState.tournamentTeams.forEach(team => {
-                if (team.wildcardStatus === 'available') team.wildcardStatus = 'expired';
-            });
-            saveTournamentState();
-            broadcastTournamentUpdate();
-        }
-        const selectedNames = selectedMatchTeamIds.map(id => gameState.tournamentTeams.find(team => team.id === id)?.name);
-        document.getElementById('tournament-match-status').textContent = `${selectedNames[0]} vs ${selectedNames[1]} enviado al panel.`;
-        bc.postMessage({ type: 'match_selection', teamIds: selectedMatchTeamIds });
-    }
-
-    function normalizeBracketSlots(slots, teams) {
-        const validIds = new Set(teams.map(team => team.id));
-        const clean = (values, length) => {
-            const used = new Set();
-            return Array.from({ length }, (_, index) => {
-                const value = Array.isArray(values) ? values[index] : null;
-                if (!validIds.has(value) || used.has(value)) return null;
-                used.add(value);
-                return value;
-            });
-        };
-        return {
-            semifinal: clean(slots?.semifinal, 4),
-            final: clean(slots?.final, 2),
-            champion: clean(slots?.champion, 1)
-        };
-    }
-
-    function broadcastTournamentUpdate() {
-        bc.postMessage({
-            type: 'tournament_update',
-            teams: gameState.tournamentTeams,
-            bracketSlots: gameState.bracketSlots
-        });
-    }
-
-    function shuffledCopy(items) {
-        const result = [...items];
-        const random = new Uint32Array(1);
-        for (let i = result.length - 1; i > 0; i--) {
-            const range = i + 1;
-            const limit = Math.floor(0x100000000 / range) * range;
-            do crypto.getRandomValues(random); while (random[0] >= limit);
-            const j = random[0] % range;
-            [result[i], result[j]] = [result[j], result[i]];
-        }
-        return result;
-    }
-
-    function animateTournamentShuffle() {
-        const button = document.getElementById('shuffle-teams-btn');
-        const bracket = document.querySelector('.tournament-bracket');
-        if (button.disabled || isTournamentShuffling) return;
-        isTournamentShuffling = true;
-        button.disabled = true;
-        bracket.classList.add('bracket-shuffling');
-
-        let spins = 0;
-        const animation = setInterval(() => {
-            renderTournament(shuffledCopy(gameState.tournamentTeams));
-            spins++;
-            if (spins < 22) return;
-
-            clearInterval(animation);
-            gameState.tournamentTeams = shuffledCopy(gameState.tournamentTeams);
-            gameState.bracketSlots = normalizeBracketSlots(null, gameState.tournamentTeams);
-            selectedMatchTeamIds = [];
-            selectedMatchRound = null;
-            saveTournamentState();
-            isTournamentShuffling = false;
-            renderTournament();
-            broadcastTournamentUpdate();
-            bracket.classList.remove('bracket-shuffling');
-        }, 75);
-    }
-
     // ================== GAME ==================
     function initGame() {
+        renderGame();
         bc.postMessage('request_state');
+    }
+
+    function setLed(id, value) {
+        const el = document.getElementById(id);
+        const text = String(value);
+        if (el.textContent === text) return;
+        el.textContent = text;
+        el.classList.remove('led--bump');
+        void el.offsetWidth;
+        el.classList.add('led--bump');
     }
 
     function renderGame() {
         document.getElementById('game-team1-name').textContent = gameState.team1Name.toUpperCase();
         document.getElementById('game-team2-name').textContent = gameState.team2Name.toUpperCase();
-        document.getElementById('game-team1-score').textContent = gameState.team1Score;
-        document.getElementById('game-team2-score').textContent = gameState.team2Score;
-        document.getElementById('game-round-points').textContent = gameState.roundPoints;
+        setLed('game-team1-score', gameState.team1Score);
+        setLed('game-team2-score', gameState.team2Score);
+        setLed('game-round-points', gameState.roundPoints);
 
+        renderStrikeOverlay();
+        for (let i = 1; i <= 3; i++) {
+            document.getElementById(`strike-${i}`).classList.toggle('is-off', i > gameState.strikes);
+        }
+
+        const board = document.getElementById('game-board');
+        const questionTitle = document.getElementById('game-question-title');
+        const q = gameState.currentQuestionData;
+        const boardKey = q ? JSON.stringify([q.text, q.answers]) : '';
+
+        questionTitle.textContent = q ? q.text : 'Esperando pregunta...';
+        questionTitle.classList.toggle('game-question--waiting', !q);
+
+        // El tablero se reconstruye solo al cambiar de pregunta para que el giro se anime.
+        if (boardKey !== renderedBoardKey) {
+            renderedBoardKey = boardKey;
+            board.innerHTML = '';
+            for (let i = 0; i < BOARD_SLOTS; i++) {
+                board.appendChild(createSlot(q?.answers[i], i));
+            }
+        }
+
+        board.querySelectorAll('.answer-card').forEach(card => {
+            const index = Number(card.dataset.index);
+            const isRevealed = gameState.revealedAnswers.includes(index);
+            if (isRevealed && !card.classList.contains('revealed')) {
+                card.classList.add('revealed', 'just-revealed');
+                setTimeout(() => card.classList.remove('just-revealed'), 1200);
+            } else if (!isRevealed) {
+                card.classList.remove('revealed', 'just-revealed');
+            }
+        });
+    }
+
+    function createSlot(answer, index) {
+        if (!answer) {
+            const empty = document.createElement('div');
+            empty.className = 'answer-slot answer-slot--empty';
+            return empty;
+        }
+
+        const card = document.createElement('div');
+        const lengthClass = answer.text.length > 60 ? 'answer-card--very-long' : answer.text.length > 30 ? 'answer-card--long' : '';
+        card.className = `answer-slot answer-card ${lengthClass}`;
+        card.dataset.index = String(index);
+
+        const front = document.createElement('div');
+        const number = document.createElement('span');
+        const back = document.createElement('div');
+        const text = document.createElement('span');
+        const points = document.createElement('span');
+        front.className = 'front';
+        number.className = 'answer-number';
+        number.textContent = index + 1;
+        back.className = 'back';
+        text.className = 'answer-text';
+        text.textContent = answer.text;
+        points.className = 'answer-points led';
+        points.textContent = answer.points;
+        front.appendChild(number);
+        back.append(text, points);
+        card.append(front, back);
+        return card;
+    }
+
+    function renderStrikeOverlay() {
         const strikeOverlay = document.getElementById('strike-overlay');
         if (gameState.strikes > renderedStrikes) {
             const label = `${gameState.strikes} ${gameState.strikes === 1 ? 'strike' : 'strikes'}`;
-            document.getElementById('strike-overlay-marks').textContent = 'X'.repeat(gameState.strikes);
+            const marks = document.getElementById('strike-overlay-marks');
+            marks.innerHTML = '';
+            for (let i = 0; i < gameState.strikes; i++) {
+                const mark = document.createElement('span');
+                mark.className = 'strike-box';
+                mark.textContent = 'X';
+                marks.appendChild(mark);
+            }
             strikeOverlay.setAttribute('aria-label', label);
             strikeOverlay.setAttribute('aria-hidden', 'false');
             strikeOverlay.classList.remove('strike-overlay--visible');
@@ -868,52 +680,6 @@ document.addEventListener('DOMContentLoaded', () => {
             strikeOverlay.setAttribute('aria-hidden', 'true');
         }
         renderedStrikes = gameState.strikes;
-
-        const board = document.getElementById('game-board');
-
-        if (!gameState.currentQuestionData) {
-            board.innerHTML = '';
-            const questionTitle = document.getElementById('game-question-title');
-            questionTitle.textContent = 'Esperando pregunta...';
-            questionTitle.classList.remove('game-question--wildcard');
-            return;
-        }
-
-        const q = gameState.currentQuestionData;
-        const questionTitle = document.getElementById('game-question-title');
-        questionTitle.textContent = q.text;
-        questionTitle.classList.toggle('game-question--wildcard', Boolean(q.wildcardCategory));
-        board.innerHTML = '';
-
-        q.answers.forEach((a, i) => {
-            const div = document.createElement('div');
-            const isRevealed = gameState.revealedAnswers.includes(i);
-            const answerLengthClass = a.text.length > 60 ? 'answer-card--very-long' : a.text.length > 34 ? 'answer-card--long' : '';
-
-            div.className = `answer-card ${answerLengthClass} ${isRevealed ? 'revealed' : ''}`;
-
-            const front = document.createElement('div');
-            const number = document.createElement('span');
-            const back = document.createElement('div');
-            const answer = document.createElement('span');
-            const points = document.createElement('span');
-            front.className = 'front';
-            number.className = 'answer-number';
-            number.textContent = i + 1;
-            back.className = 'back';
-            answer.className = 'answer-text';
-            answer.textContent = a.text;
-            points.className = 'answer-points';
-            points.textContent = a.points;
-            front.appendChild(number);
-            back.append(answer, points);
-            div.append(front, back);
-            board.appendChild(div);
-        });
-
-        for (let i = 1; i <= 3; i++) {
-            document.getElementById(`strike-${i}`).classList.toggle('opacity-0', i > gameState.strikes);
-        }
     }
 
     // ================== STORAGE ==================
@@ -948,39 +714,37 @@ document.addEventListener('DOMContentLoaded', () => {
     function loadUsedQuestions() {
         try {
             const used = JSON.parse(sessionStorage.getItem('mexicanos_used_questions') || '[]');
-            const usedWildcards = JSON.parse(sessionStorage.getItem('mexicanos_used_wildcards') || '[]');
             gameState.usedQuestionIndexes = Array.isArray(used)
                 ? used.filter(index => Number.isInteger(index) && index >= 0 && index < gameState.questions.length)
                 : [];
-            const validWildcardIds = new Set(wildcardQuestionList.map(question => question.wildcardId));
-            gameState.usedWildcardQuestionIds = Array.isArray(usedWildcards)
-                ? usedWildcards.filter(id => validWildcardIds.has(id))
-                : [];
         } catch {
             gameState.usedQuestionIndexes = [];
-            gameState.usedWildcardQuestionIds = [];
             sessionStorage.removeItem('mexicanos_used_questions');
-            sessionStorage.removeItem('mexicanos_used_wildcards');
         }
     }
 
-    function loadTournamentState() {
+    function loadTeams() {
         try {
-            const saved = JSON.parse(localStorage.getItem('mexicanos_tournament') || 'null');
-            if (!saved || !Array.isArray(saved.teams) || saved.teams.length !== 8) return;
-
-            gameState.tournamentTeams = sanitizeTournamentTeams(saved.teams);
-            gameState.bracketSlots = normalizeBracketSlots(saved.bracketSlots, gameState.tournamentTeams);
+            const saved = JSON.parse(localStorage.getItem('mexicanos_teams') || 'null');
+            if (typeof saved?.team1Name === 'string' && saved.team1Name.trim()) gameState.team1Name = saved.team1Name.slice(0, 40);
+            if (typeof saved?.team2Name === 'string' && saved.team2Name.trim()) gameState.team2Name = saved.team2Name.slice(0, 40);
+            const validScore = value => Number.isInteger(value) && value >= 0 && value <= 99999;
+            if (validScore(saved?.team1Score)) gameState.team1Score = saved.team1Score;
+            if (validScore(saved?.team2Score)) gameState.team2Score = saved.team2Score;
         } catch {
-            localStorage.removeItem('mexicanos_tournament');
+            localStorage.removeItem('mexicanos_teams');
         }
     }
 
-    function saveTournamentState() {
-        localStorage.setItem('mexicanos_tournament', JSON.stringify({
-            teams: gameState.tournamentTeams,
-            bracketSlots: gameState.bracketSlots
-        }));
+    function saveTeams() {
+        try {
+            localStorage.setItem('mexicanos_teams', JSON.stringify({
+                team1Name: gameState.team1Name,
+                team2Name: gameState.team2Name,
+                team1Score: gameState.team1Score,
+                team2Score: gameState.team2Score
+            }));
+        } catch { }
     }
 
     function saveQuestionsToStorage() {

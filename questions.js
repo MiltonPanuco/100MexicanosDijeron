@@ -1,1550 +1,1049 @@
 'use strict';
 
 // Banco editable de preguntas. La lógica del juego vive en script.js.
-// Preguntas normales ordenadas según las diapositivas de la exposición.
+// Preguntas originales al estilo del programa: respuestas de mayor a menor puntaje.
+// Como en la TV, los puntos no siempre suman 100 (no todas las respuestas entran al tablero).
 window.QUESTION_BANK = {
     "normal": [
         {
-            "text": "Menciona una de las preguntas que guían una investigación demográfica.",
+            "text": "Menciona algo que no puede faltar en una fiesta mexicana.",
             "answers": [
                 {
-                    "text": "¿Cuántos son?",
-                    "points": 35
+                    "text": "Música",
+                    "points": 30
                 },
                 {
-                    "text": "¿Dónde viven?",
-                    "points": 25
+                    "text": "Comida",
+                    "points": 22
                 },
                 {
-                    "text": "¿Quiénes son?",
-                    "points": 20
+                    "text": "Tequila",
+                    "points": 15
                 },
                 {
-                    "text": "¿Cómo cambian?",
+                    "text": "Piñata",
                     "points": 12
                 },
                 {
-                    "text": "¿Qué necesitarán?",
-                    "points": 8
+                    "text": "Pastel",
+                    "points": 9
+                },
+                {
+                    "text": "Amigos",
+                    "points": 6
                 }
             ]
         },
         {
-            "text": "Menciona una idea con la que se puede describir a toda población.",
+            "text": "Menciona algo que le pones a los tacos.",
             "answers": [
                 {
-                    "text": "Tamaño",
-                    "points": 35
+                    "text": "Salsa",
+                    "points": 38
                 },
                 {
-                    "text": "Composición",
-                    "points": 25
+                    "text": "Limón",
+                    "points": 24
                 },
                 {
-                    "text": "Dinámica",
-                    "points": 20
+                    "text": "Cebolla",
+                    "points": 15
                 },
                 {
-                    "text": "Edad",
+                    "text": "Cilantro",
                     "points": 12
                 },
                 {
-                    "text": "Dónde vive",
-                    "points": 8
+                    "text": "Sal",
+                    "points": 6
                 }
             ]
         },
         {
-            "text": "¿Qué hace que cambie la dinámica de una población?",
+            "text": "Menciona un lugar donde la gente se duerme sin querer.",
             "answers": [
                 {
-                    "text": "Nacimientos",
-                    "points": 35
+                    "text": "Cine",
+                    "points": 28
                 },
                 {
-                    "text": "Defunciones",
+                    "text": "Camión",
                     "points": 25
                 },
                 {
-                    "text": "Llegada de personas",
-                    "points": 20
+                    "text": "Clase",
+                    "points": 18
                 },
                 {
-                    "text": "Salida de personas",
+                    "text": "Misa",
                     "points": 12
                 },
                 {
-                    "text": "Crisis o pandemias",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona un paso para convertir cambios poblacionales en decisiones.",
-            "answers": [
-                {
-                    "text": "Planear",
-                    "points": 35
+                    "text": "Sillón",
+                    "points": 9
                 },
-                {
-                    "text": "Conocer",
-                    "points": 25
-                },
-                {
-                    "text": "Analizar",
-                    "points": 20
-                },
-                {
-                    "text": "Identificar",
-                    "points": 12
-                },
-                {
-                    "text": "Recopilar datos",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Si aumenta la población infantil de una zona, ¿qué se va a necesitar?",
-            "answers": [
-                {
-                    "text": "Escuelas",
-                    "points": 35
-                },
-                {
-                    "text": "Maestros",
-                    "points": 25
-                },
-                {
-                    "text": "Guarderías",
-                    "points": 20
-                },
-                {
-                    "text": "Clínicas o pediatras",
-                    "points": 12
-                },
-                {
-                    "text": "Parques",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿De qué depende la calidad de las conclusiones de una investigación demográfica?",
-            "answers": [
-                {
-                    "text": "Calidad de los datos",
-                    "points": 35
-                },
-                {
-                    "text": "Cobertura",
-                    "points": 25
-                },
-                {
-                    "text": "Medición",
-                    "points": 20
-                },
-                {
-                    "text": "Comparabilidad",
-                    "points": 12
-                },
-                {
-                    "text": "Fuente",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona algo que se puede hacer al comparar lugares y periodos.",
-            "answers": [
-                {
-                    "text": "Proyectar cambios",
-                    "points": 35
-                },
-                {
-                    "text": "Describir cambios",
-                    "points": 25
-                },
-                {
-                    "text": "Explicar cambios",
-                    "points": 20
-                },
-                {
-                    "text": "Ver tendencias",
-                    "points": 12
-                },
-                {
-                    "text": "Comparar municipios",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona una variable que permite leer la dinámica de una población.",
-            "answers": [
-                {
-                    "text": "Natalidad",
-                    "points": 35
-                },
-                {
-                    "text": "Migración",
-                    "points": 25
-                },
-                {
-                    "text": "Mortalidad",
-                    "points": 20
-                },
-                {
-                    "text": "Edad y sexo",
-                    "points": 12
-                },
-                {
-                    "text": "Distribución territorial",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona algo que hace que una ciudad gane habitantes.",
-            "answers": [
-                {
-                    "text": "Llegada de migrantes",
-                    "points": 35
-                },
-                {
-                    "text": "Nacimientos",
-                    "points": 25
-                },
-                {
-                    "text": "Menos defunciones",
-                    "points": 20
-                },
-                {
-                    "text": "Oportunidades de trabajo",
-                    "points": 12
-                },
-                {
-                    "text": "Universidades",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona algo que hace que una población pierda habitantes.",
-            "answers": [
-                {
-                    "text": "Emigración",
-                    "points": 35
-                },
-                {
-                    "text": "Menos nacimientos",
-                    "points": 25
-                },
-                {
-                    "text": "Defunciones",
-                    "points": 20
-                },
-                {
-                    "text": "Crisis económica",
-                    "points": 12
-                },
-                {
-                    "text": "Desastres o pandemias",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona una razón por la que una persona se muda a otra ciudad.",
-            "answers": [
                 {
                     "text": "Trabajo",
-                    "points": 35
-                },
-                {
-                    "text": "Estudios",
-                    "points": 25
-                },
-                {
-                    "text": "Seguridad",
-                    "points": 20
-                },
-                {
-                    "text": "Reunirse con su familia",
-                    "points": 12
-                },
-                {
-                    "text": "Costo de vida",
-                    "points": 8
+                    "points": 5
                 }
             ]
         },
         {
-            "text": "¿Qué consecuencias tiene que una ciudad reciba muchos migrantes?",
+            "text": "Menciona algo que haces antes de salir de tu casa.",
             "answers": [
                 {
-                    "text": "Más demanda de vivienda",
-                    "points": 35
+                    "text": "Bañarme",
+                    "points": 30
                 },
                 {
-                    "text": "Más trabajadores",
-                    "points": 25
-                },
-                {
-                    "text": "Más uso del transporte",
+                    "text": "Peinarme",
                     "points": 20
                 },
                 {
-                    "text": "Más demanda escolar",
-                    "points": 12
+                    "text": "Desayunar",
+                    "points": 18
                 },
                 {
-                    "text": "Diversidad cultural",
-                    "points": 8
+                    "text": "Buscar las llaves",
+                    "points": 14
+                },
+                {
+                    "text": "Apagar las luces",
+                    "points": 9
+                },
+                {
+                    "text": "Lavarme los dientes",
+                    "points": 6
                 }
             ]
         },
         {
-            "text": "Menciona un tipo de enfoque en la investigación demográfica.",
+            "text": "Menciona algo que hace una mamá cuando se enoja.",
             "answers": [
                 {
-                    "text": "Cuantitativo",
-                    "points": 35
+                    "text": "Gritar",
+                    "points": 32
                 },
                 {
-                    "text": "Cualitativo",
-                    "points": 25
+                    "text": "Aventar la chancla",
+                    "points": 26
                 },
                 {
-                    "text": "Transversal",
-                    "points": 20
+                    "text": "Decir tu nombre completo",
+                    "points": 18
                 },
                 {
-                    "text": "Longitudinal",
+                    "text": "Dejar de hablarte",
                     "points": 12
                 },
                 {
-                    "text": "Mixto",
+                    "text": "Castigarte",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué mide un estudio cuantitativo?",
+            "text": "Menciona un antojito mexicano.",
             "answers": [
                 {
-                    "text": "Cantidades",
-                    "points": 35
+                    "text": "Tacos",
+                    "points": 34
                 },
                 {
-                    "text": "Porcentajes",
-                    "points": 25
-                },
-                {
-                    "text": "Tasas",
+                    "text": "Tamales",
                     "points": 20
                 },
                 {
-                    "text": "Relaciones",
+                    "text": "Quesadillas",
+                    "points": 16
+                },
+                {
+                    "text": "Sopes",
                     "points": 12
                 },
                 {
-                    "text": "Qué tan rápido cambia",
+                    "text": "Elotes",
                     "points": 8
+                },
+                {
+                    "text": "Gorditas",
+                    "points": 6
                 }
             ]
         },
         {
-            "text": "¿Qué busca entender un estudio cualitativo?",
+            "text": "Menciona algo que se pierde fácilmente.",
             "answers": [
                 {
-                    "text": "Motivos",
-                    "points": 35
+                    "text": "Llaves",
+                    "points": 38
                 },
                 {
-                    "text": "Experiencias",
-                    "points": 25
-                },
-                {
-                    "text": "Significados",
+                    "text": "Celular",
                     "points": 20
                 },
                 {
-                    "text": "Decisiones",
+                    "text": "Calcetines",
+                    "points": 14
+                },
+                {
+                    "text": "Control de la tele",
                     "points": 12
                 },
                 {
-                    "text": "Cómo vive la gente",
+                    "text": "Dinero",
                     "points": 8
+                },
+                {
+                    "text": "Lentes",
+                    "points": 5
                 }
             ]
         },
         {
-            "text": "Menciona una fuente de información sobre una población.",
+            "text": "Menciona un pretexto para no ir a trabajar.",
             "answers": [
                 {
-                    "text": "Censo",
-                    "points": 35
+                    "text": "Estoy enfermo",
+                    "points": 40
                 },
                 {
-                    "text": "Encuesta",
-                    "points": 25
-                },
-                {
-                    "text": "Registros",
+                    "text": "Se murió un familiar",
                     "points": 20
                 },
                 {
-                    "text": "Entrevista",
+                    "text": "Mucho tráfico",
+                    "points": 14
+                },
+                {
+                    "text": "Se descompuso el carro",
                     "points": 12
                 },
                 {
-                    "text": "Estadísticas vitales",
-                    "points": 8
+                    "text": "Me quedé dormido",
+                    "points": 9
                 }
             ]
         },
         {
-            "text": "Menciona algo que registran las estadísticas vitales.",
+            "text": "Menciona algo que llevas a la playa.",
             "answers": [
                 {
-                    "text": "Nacimientos",
-                    "points": 35
+                    "text": "Traje de baño",
+                    "points": 30
                 },
                 {
-                    "text": "Defunciones",
+                    "text": "Bloqueador",
                     "points": 25
                 },
                 {
-                    "text": "Matrimonios",
-                    "points": 20
+                    "text": "Toalla",
+                    "points": 18
                 },
                 {
-                    "text": "Causas de muerte",
+                    "text": "Lentes de sol",
                     "points": 12
                 },
                 {
-                    "text": "Divorcios",
+                    "text": "Sombrero",
                     "points": 8
+                },
+                {
+                    "text": "Hielera",
+                    "points": 5
                 }
             ]
         },
         {
-            "text": "Menciona un dato que se pregunta en un censo de población.",
+            "text": "Menciona algo que haces el domingo.",
             "answers": [
                 {
-                    "text": "Edad",
-                    "points": 35
+                    "text": "Descansar",
+                    "points": 30
                 },
                 {
-                    "text": "Sexo",
-                    "points": 25
+                    "text": "Ir a misa",
+                    "points": 22
                 },
                 {
-                    "text": "Personas que viven en el hogar",
-                    "points": 20
+                    "text": "Comer en familia",
+                    "points": 18
                 },
                 {
-                    "text": "Escolaridad",
-                    "points": 12
+                    "text": "Ver futbol",
+                    "points": 14
                 },
                 {
-                    "text": "Cómo es la vivienda",
-                    "points": 8
+                    "text": "Salir de paseo",
+                    "points": 10
                 }
             ]
         },
         {
-            "text": "¿Qué ventaja tiene una encuesta frente a un censo?",
+            "text": "Menciona algo que compras en el mercado.",
             "answers": [
                 {
-                    "text": "Es más rápida",
-                    "points": 35
+                    "text": "Fruta",
+                    "points": 32
                 },
                 {
-                    "text": "Pregunta con más detalle",
-                    "points": 25
+                    "text": "Verdura",
+                    "points": 26
                 },
                 {
-                    "text": "Es más barata",
-                    "points": 20
+                    "text": "Carne",
+                    "points": 18
                 },
                 {
-                    "text": "Se repite más seguido",
+                    "text": "Tortillas",
                     "points": 12
                 },
                 {
-                    "text": "Se entrevista a menos gente",
-                    "points": 8
+                    "text": "Flores",
+                    "points": 7
                 }
             ]
         },
         {
-            "text": "Menciona un paso para diseñar una investigación demográfica.",
+            "text": "Menciona algo que asusta a los niños.",
             "answers": [
                 {
-                    "text": "Identificar un problema",
+                    "text": "La oscuridad",
                     "points": 35
                 },
                 {
-                    "text": "Recopilar información",
-                    "points": 25
+                    "text": "El coco",
+                    "points": 22
                 },
                 {
-                    "text": "Analizar resultados",
-                    "points": 20
+                    "text": "Los payasos",
+                    "points": 15
                 },
                 {
-                    "text": "Definir objetivos y población",
+                    "text": "Los perros",
                     "points": 12
                 },
                 {
-                    "text": "Presentar conclusiones",
-                    "points": 8
+                    "text": "El doctor",
+                    "points": 9
+                },
+                {
+                    "text": "Las inyecciones",
+                    "points": 5
                 }
             ]
         },
         {
-            "text": "¿Qué herramienta digital sirve para analizar datos demográficos?",
+            "text": "Menciona algo que hay en una cocina.",
             "answers": [
                 {
-                    "text": "Excel",
-                    "points": 35
+                    "text": "Estufa",
+                    "points": 30
                 },
                 {
-                    "text": "Google Sheets",
+                    "text": "Refrigerador",
                     "points": 25
                 },
                 {
-                    "text": "Python",
-                    "points": 20
+                    "text": "Platos",
+                    "points": 16
                 },
                 {
-                    "text": "SPSS",
+                    "text": "Licuadora",
                     "points": 12
                 },
                 {
-                    "text": "R",
-                    "points": 8
+                    "text": "Microondas",
+                    "points": 10
                 }
             ]
         },
         {
-            "text": "¿Qué debe incluir una investigación al presentar sus resultados?",
+            "text": "Menciona un animal de cuatro patas.",
             "answers": [
                 {
-                    "text": "Conclusiones",
-                    "points": 35
+                    "text": "Perro",
+                    "points": 36
                 },
                 {
-                    "text": "Límites",
+                    "text": "Gato",
                     "points": 25
                 },
                 {
-                    "text": "Fuentes",
-                    "points": 20
+                    "text": "Caballo",
+                    "points": 15
                 },
                 {
-                    "text": "Gráficas",
+                    "text": "Vaca",
                     "points": 12
                 },
                 {
-                    "text": "Lo que no pudo responder",
+                    "text": "León",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Menciona un indicador demográfico.",
+            "text": "Menciona algo que haces cuando se va la luz.",
             "answers": [
                 {
-                    "text": "Pirámide poblacional",
-                    "points": 35
+                    "text": "Prender velas",
+                    "points": 40
                 },
                 {
-                    "text": "Tasa de natalidad",
-                    "points": 25
+                    "text": "Dormirme",
+                    "points": 22
                 },
                 {
-                    "text": "Densidad poblacional",
-                    "points": 20
+                    "text": "Usar el celular",
+                    "points": 14
                 },
                 {
-                    "text": "Tasa de mortalidad",
-                    "points": 12
+                    "text": "Platicar",
+                    "points": 10
                 },
                 {
-                    "text": "Mapa demográfico",
+                    "text": "Jugar cartas",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "¿Qué tipo de gráfica sirve para mostrar información demográfica?",
+            "text": "Menciona algo típico de la Navidad.",
             "answers": [
                 {
-                    "text": "Pirámide poblacional",
-                    "points": 35
+                    "text": "Árbol",
+                    "points": 30
                 },
                 {
-                    "text": "Gráfica de barras",
+                    "text": "Regalos",
                     "points": 25
                 },
                 {
-                    "text": "Mapa demográfico",
-                    "points": 20
+                    "text": "Posadas",
+                    "points": 16
                 },
                 {
-                    "text": "Gráfica de líneas",
+                    "text": "Ponche",
                     "points": 12
                 },
                 {
-                    "text": "Gráfica circular",
-                    "points": 8
+                    "text": "Nacimiento",
+                    "points": 9
+                },
+                {
+                    "text": "Santa Claus",
+                    "points": 6
                 }
             ]
         },
         {
-            "text": "¿Qué se puede saber al ver una pirámide poblacional?",
-            "answers": [
-                {
-                    "text": "Las edades",
-                    "points": 35
-                },
-                {
-                    "text": "Cuántos hombres y mujeres",
-                    "points": 25
-                },
-                {
-                    "text": "Si es joven o envejece",
-                    "points": 20
-                },
-                {
-                    "text": "Cuántos niños hay",
-                    "points": 12
-                },
-                {
-                    "text": "Cuántos adultos mayores hay",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué dato consultarías para saber si una población está envejeciendo?",
-            "answers": [
-                {
-                    "text": "Porcentaje de mayores de 65 años",
-                    "points": 35
-                },
-                {
-                    "text": "Pirámide de edades",
-                    "points": 25
-                },
-                {
-                    "text": "Edad mediana",
-                    "points": 20
-                },
-                {
-                    "text": "Índice de envejecimiento",
-                    "points": 12
-                },
-                {
-                    "text": "Proporción de jóvenes",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona un límite de los resultados de una investigación demográfica.",
-            "answers": [
-                {
-                    "text": "Información desactualizada",
-                    "points": 35
-                },
-                {
-                    "text": "Errores de medición",
-                    "points": 25
-                },
-                {
-                    "text": "Es costosa y compleja",
-                    "points": 20
-                },
-                {
-                    "text": "Sesgos",
-                    "points": 12
-                },
-                {
-                    "text": "Problemas de cobertura",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué puede hacer que una proyección de población falle?",
-            "answers": [
-                {
-                    "text": "Migración inesperada",
-                    "points": 35
-                },
-                {
-                    "text": "Pandemia",
-                    "points": 25
-                },
-                {
-                    "text": "Cambio en la fecundidad",
-                    "points": 20
-                },
-                {
-                    "text": "Desastre natural",
-                    "points": 12
-                },
-                {
-                    "text": "Cambio en la mortalidad",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona un problema que puede ocurrir al levantar un censo.",
-            "answers": [
-                {
-                    "text": "Personas ausentes",
-                    "points": 35
-                },
-                {
-                    "text": "Respuestas falsas",
-                    "points": 25
-                },
-                {
-                    "text": "Viviendas no localizadas",
-                    "points": 20
-                },
-                {
-                    "text": "Zonas de difícil acceso",
-                    "points": 12
-                },
-                {
-                    "text": "Errores de captura",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Por qué alguien podría negarse a contestar una encuesta?",
-            "answers": [
-                {
-                    "text": "Desconfianza",
-                    "points": 35
-                },
-                {
-                    "text": "Falta de tiempo",
-                    "points": 25
-                },
-                {
-                    "text": "Privacidad",
-                    "points": 20
-                },
-                {
-                    "text": "Desinterés",
-                    "points": 12
-                },
-                {
-                    "text": "Preguntas incómodas",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué pasa si se planea una ciudad con estadísticas desactualizadas?",
-            "answers": [
-                {
-                    "text": "Escuelas insuficientes",
-                    "points": 35
-                },
-                {
-                    "text": "Hospitales saturados",
-                    "points": 25
-                },
-                {
-                    "text": "Transporte rebasado",
-                    "points": 20
-                },
-                {
-                    "text": "Recursos mal repartidos",
-                    "points": 12
-                },
-                {
-                    "text": "Falta de agua",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona un área donde se usa la evidencia demográfica.",
-            "answers": [
-                {
-                    "text": "Salud pública",
-                    "points": 35
-                },
-                {
-                    "text": "Educación",
-                    "points": 25
-                },
-                {
-                    "text": "Planeación urbana",
-                    "points": 20
-                },
-                {
-                    "text": "Economía",
-                    "points": 12
-                },
-                {
-                    "text": "Políticas públicas",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "¿Qué negocio necesita conocer las edades de una zona antes de abrir?",
-            "answers": [
-                {
-                    "text": "Farmacia",
-                    "points": 35
-                },
-                {
-                    "text": "Guardería",
-                    "points": 25
-                },
-                {
-                    "text": "Tienda de ropa",
-                    "points": 20
-                },
-                {
-                    "text": "Juguetería",
-                    "points": 12
-                },
-                {
-                    "text": "Gimnasio",
-                    "points": 8
-                }
-            ]
-        },
-        {
-            "text": "Menciona un problema de una ciudad que crece sin planeación.",
+            "text": "Menciona una razón por la que la gente llega tarde.",
             "answers": [
                 {
                     "text": "Tráfico",
-                    "points": 35
+                    "points": 42
                 },
                 {
-                    "text": "Falta de vivienda",
+                    "text": "Se quedó dormida",
                     "points": 25
                 },
                 {
-                    "text": "Escasez de agua",
-                    "points": 20
-                },
-                {
-                    "text": "Hospitales saturados",
+                    "text": "No encontraba las llaves",
                     "points": 12
                 },
                 {
-                    "text": "Escuelas insuficientes",
+                    "text": "No pasaba el camión",
+                    "points": 10
+                },
+                {
+                    "text": "Se arregló mucho",
+                    "points": 7
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que le pones al café.",
+            "answers": [
+                {
+                    "text": "Azúcar",
+                    "points": 45
+                },
+                {
+                    "text": "Leche",
+                    "points": 25
+                },
+                {
+                    "text": "Crema",
+                    "points": 12
+                },
+                {
+                    "text": "Canela",
+                    "points": 8
+                },
+                {
+                    "text": "Pan",
+                    "points": 5
+                }
+            ]
+        },
+        {
+            "text": "Menciona un deporte que se juega con pelota.",
+            "answers": [
+                {
+                    "text": "Futbol",
+                    "points": 45
+                },
+                {
+                    "text": "Basquetbol",
+                    "points": 20
+                },
+                {
+                    "text": "Beisbol",
+                    "points": 14
+                },
+                {
+                    "text": "Voleibol",
+                    "points": 10
+                },
+                {
+                    "text": "Tenis",
+                    "points": 7
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que hacen los novios en el parque.",
+            "answers": [
+                {
+                    "text": "Besarse",
+                    "points": 38
+                },
+                {
+                    "text": "Agarrarse de la mano",
+                    "points": 24
+                },
+                {
+                    "text": "Comer helado",
+                    "points": 14
+                },
+                {
+                    "text": "Platicar",
+                    "points": 12
+                },
+                {
+                    "text": "Tomarse fotos",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Menciona una profesión que trabaje con datos demográficos.",
+            "text": "Menciona algo que se hace en Día de Muertos.",
             "answers": [
                 {
-                    "text": "Estadístico",
-                    "points": 35
+                    "text": "Poner el altar",
+                    "points": 40
                 },
                 {
-                    "text": "Urbanista",
-                    "points": 25
+                    "text": "Ir al panteón",
+                    "points": 22
                 },
                 {
-                    "text": "Economista",
-                    "points": 20
+                    "text": "Comer pan de muerto",
+                    "points": 15
                 },
                 {
-                    "text": "Médico de salud pública",
-                    "points": 12
+                    "text": "Poner cempasúchil",
+                    "points": 10
                 },
                 {
-                    "text": "Ingeniero en sistemas",
+                    "text": "Disfrazarse",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Según la lección del Censo 2020, ¿qué necesita un dato para ser útil?",
+            "text": "Menciona algo que te da sueño.",
             "answers": [
                 {
-                    "text": "Fuente",
-                    "points": 35
+                    "text": "Comer mucho",
+                    "points": 30
                 },
                 {
-                    "text": "Fecha",
+                    "text": "Una clase aburrida",
                     "points": 25
                 },
                 {
-                    "text": "Cobertura",
-                    "points": 20
+                    "text": "Desvelarte",
+                    "points": 18
                 },
                 {
-                    "text": "Población objetivo",
+                    "text": "El calor",
                     "points": 12
                 },
                 {
-                    "text": "Cómo se obtuvo",
+                    "text": "Leer",
+                    "points": 9
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que tiene botones.",
+            "answers": [
+                {
+                    "text": "Camisa",
+                    "points": 32
+                },
+                {
+                    "text": "Control remoto",
+                    "points": 28
+                },
+                {
+                    "text": "Elevador",
+                    "points": 14
+                },
+                {
+                    "text": "Teclado",
+                    "points": 12
+                },
+                {
+                    "text": "Celular",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Tepic creció en más de 45 mil habitantes entre 2010 y 2020. ¿Qué van a necesitar?",
+            "text": "Menciona algo que se hace en una boda.",
             "answers": [
                 {
-                    "text": "Vivienda",
+                    "text": "Bailar",
                     "points": 35
                 },
                 {
-                    "text": "Agua",
-                    "points": 25
+                    "text": "Comer",
+                    "points": 22
                 },
                 {
-                    "text": "Transporte",
-                    "points": 20
+                    "text": "Brindar",
+                    "points": 15
                 },
                 {
-                    "text": "Escuelas",
-                    "points": 12
+                    "text": "Aventar el ramo",
+                    "points": 13
                 },
                 {
-                    "text": "Clínicas",
+                    "text": "Llorar",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Además del total de habitantes, ¿qué hay que revisar antes de decidir dónde construir servicios?",
+            "text": "Menciona algo que lleva un niño a la escuela.",
             "answers": [
                 {
-                    "text": "Edad de la población",
-                    "points": 35
+                    "text": "Mochila",
+                    "points": 34
                 },
                 {
-                    "text": "Dónde viven",
-                    "points": 25
+                    "text": "Lonche",
+                    "points": 26
                 },
                 {
-                    "text": "Vivienda",
-                    "points": 20
+                    "text": "Cuadernos",
+                    "points": 18
                 },
                 {
-                    "text": "Movilidad",
+                    "text": "Lápices",
                     "points": 12
                 },
                 {
-                    "text": "Cuánto crece la zona",
+                    "text": "Uniforme",
+                    "points": 6
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que revisas en el celular al despertar.",
+            "answers": [
+                {
+                    "text": "La hora",
+                    "points": 35
+                },
+                {
+                    "text": "WhatsApp",
+                    "points": 28
+                },
+                {
+                    "text": "Redes sociales",
+                    "points": 18
+                },
+                {
+                    "text": "Correo",
+                    "points": 8
+                },
+                {
+                    "text": "El clima",
+                    "points": 6
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que tiene alas.",
+            "answers": [
+                {
+                    "text": "Pájaro",
+                    "points": 40
+                },
+                {
+                    "text": "Avión",
+                    "points": 25
+                },
+                {
+                    "text": "Mariposa",
+                    "points": 15
+                },
+                {
+                    "text": "Ángel",
+                    "points": 10
+                },
+                {
+                    "text": "Mosca",
+                    "points": 6
+                }
+            ]
+        },
+        {
+            "text": "Menciona una fruta amarilla.",
+            "answers": [
+                {
+                    "text": "Plátano",
+                    "points": 45
+                },
+                {
+                    "text": "Piña",
+                    "points": 20
+                },
+                {
+                    "text": "Mango",
+                    "points": 16
+                },
+                {
+                    "text": "Guayaba",
+                    "points": 8
+                },
+                {
+                    "text": "Melón",
+                    "points": 6
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que hace la gente en el tráfico.",
+            "answers": [
+                {
+                    "text": "Tocar el claxon",
+                    "points": 35
+                },
+                {
+                    "text": "Escuchar música",
+                    "points": 22
+                },
+                {
+                    "text": "Usar el celular",
+                    "points": 18
+                },
+                {
+                    "text": "Enojarse",
+                    "points": 12
+                },
+                {
+                    "text": "Cantar",
+                    "points": 7
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que se rompe fácilmente.",
+            "answers": [
+                {
+                    "text": "Vidrio",
+                    "points": 38
+                },
+                {
+                    "text": "Huevo",
+                    "points": 22
+                },
+                {
+                    "text": "Platos",
+                    "points": 16
+                },
+                {
+                    "text": "Celular",
+                    "points": 12
+                },
+                {
+                    "text": "Corazón",
+                    "points": 7
+                }
+            ]
+        },
+        {
+            "text": "Menciona un lugar donde hay que hacer fila.",
+            "answers": [
+                {
+                    "text": "Banco",
+                    "points": 40
+                },
+                {
+                    "text": "Tortillería",
+                    "points": 20
+                },
+                {
+                    "text": "Supermercado",
+                    "points": 15
+                },
+                {
+                    "text": "Cine",
+                    "points": 10
+                },
+                {
+                    "text": "Baño",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Menciona una ventaja de la investigación demográfica.",
+            "text": "Menciona algo que pides en una fonda.",
             "answers": [
                 {
-                    "text": "Planificar servicios",
-                    "points": 35
+                    "text": "Comida corrida",
+                    "points": 30
                 },
                 {
-                    "text": "Conocer a la población",
-                    "points": 25
+                    "text": "Agua fresca",
+                    "points": 22
                 },
                 {
-                    "text": "Decidir con evidencia",
-                    "points": 20
+                    "text": "Sopa",
+                    "points": 18
                 },
                 {
-                    "text": "Identificar necesidades",
+                    "text": "Tortillas",
                     "points": 12
                 },
                 {
-                    "text": "Hacer proyecciones",
+                    "text": "Postre",
+                    "points": 8
+                },
+                {
+                    "text": "La cuenta",
+                    "points": 5
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que haces en vacaciones.",
+            "answers": [
+                {
+                    "text": "Viajar",
+                    "points": 38
+                },
+                {
+                    "text": "Dormir",
+                    "points": 22
+                },
+                {
+                    "text": "Ir a la playa",
+                    "points": 18
+                },
+                {
+                    "text": "Ver películas",
+                    "points": 10
+                },
+                {
+                    "text": "Visitar a la familia",
+                    "points": 7
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que guardas en tu cartera.",
+            "answers": [
+                {
+                    "text": "Dinero",
+                    "points": 45
+                },
+                {
+                    "text": "Credencial",
+                    "points": 22
+                },
+                {
+                    "text": "Tarjetas",
+                    "points": 16
+                },
+                {
+                    "text": "Fotos",
+                    "points": 8
+                },
+                {
+                    "text": "Recibos",
+                    "points": 4
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que hace un perro.",
+            "answers": [
+                {
+                    "text": "Ladrar",
+                    "points": 42
+                },
+                {
+                    "text": "Morder",
+                    "points": 18
+                },
+                {
+                    "text": "Mover la cola",
+                    "points": 16
+                },
+                {
+                    "text": "Jugar",
+                    "points": 10
+                },
+                {
+                    "text": "Comer",
                     "points": 8
                 }
             ]
         },
         {
-            "text": "Menciona un método para investigar a una población.",
+            "text": "Menciona algo que se hace en un cumpleaños.",
             "answers": [
                 {
-                    "text": "Censos",
+                    "text": "Cantar las mañanitas",
                     "points": 35
                 },
                 {
-                    "text": "Encuestas",
-                    "points": 25
+                    "text": "Partir el pastel",
+                    "points": 26
                 },
                 {
-                    "text": "Entrevistas",
-                    "points": 20
+                    "text": "Abrir regalos",
+                    "points": 16
                 },
                 {
-                    "text": "Observación",
+                    "text": "Soplar las velitas",
                     "points": 12
                 },
                 {
-                    "text": "Experimentos",
+                    "text": "Romper la piñata",
+                    "points": 7
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que es frío.",
+            "answers": [
+                {
+                    "text": "Hielo",
+                    "points": 40
+                },
+                {
+                    "text": "Nieve",
+                    "points": 22
+                },
+                {
+                    "text": "Refresco",
+                    "points": 14
+                },
+                {
+                    "text": "Helado",
+                    "points": 12
+                },
+                {
+                    "text": "Refrigerador",
+                    "points": 7
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que haces cuando estás aburrido.",
+            "answers": [
+                {
+                    "text": "Ver la tele",
+                    "points": 32
+                },
+                {
+                    "text": "Dormir",
+                    "points": 22
+                },
+                {
+                    "text": "Ver el celular",
+                    "points": 20
+                },
+                {
+                    "text": "Comer",
+                    "points": 12
+                },
+                {
+                    "text": "Salir",
+                    "points": 7
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que te pones cuando hace frío.",
+            "answers": [
+                {
+                    "text": "Chamarra",
+                    "points": 45
+                },
+                {
+                    "text": "Suéter",
+                    "points": 22
+                },
+                {
+                    "text": "Bufanda",
+                    "points": 12
+                },
+                {
+                    "text": "Gorro",
+                    "points": 10
+                },
+                {
+                    "text": "Guantes",
+                    "points": 6
+                }
+            ]
+        },
+        {
+            "text": "Menciona algo que se vende en la calle.",
+            "answers": [
+                {
+                    "text": "Tamales",
+                    "points": 30
+                },
+                {
+                    "text": "Elotes",
+                    "points": 25
+                },
+                {
+                    "text": "Tacos",
+                    "points": 18
+                },
+                {
+                    "text": "Dulces",
+                    "points": 12
+                },
+                {
+                    "text": "Fruta picada",
                     "points": 8
+                },
+                {
+                    "text": "Periódico",
+                    "points": 4
                 }
             ]
         }
-    ],
-    "wildcard": {
-        "Viajes": [
-            {
-                "text": "Menciona algo que nunca debe faltar cuando vas de viaje.",
-                "answers": [
-                    {
-                        "text": "Ropa",
-                        "points": 35
-                    },
-                    {
-                        "text": "Artículos de higiene",
-                        "points": 25
-                    },
-                    {
-                        "text": "Dinero",
-                        "points": 20
-                    },
-                    {
-                        "text": "Documentos (INE, pasaporte, etc.)",
-                        "points": 12
-                    },
-                    {
-                        "text": "Celular y cargador",
-                        "points": 8
-                    }
-                ]
-            },
-            {
-                "text": "¿Qué es lo primero que haces cuando llegas a un hotel?",
-                "answers": [
-                    {
-                        "text": "Registrarte en recepción",
-                        "points": 35
-                    },
-                    {
-                        "text": "Dejar las maletas",
-                        "points": 25
-                    },
-                    {
-                        "text": "Buscar la habitación",
-                        "points": 20
-                    },
-                    {
-                        "text": "Revisar la cama",
-                        "points": 12
-                    },
-                    {
-                        "text": "Conectarte al wifi",
-                        "points": 8
-                    }
-                ]
-            }
-        ],
-        "Internet y redes": [
-            {
-                "text": "Menciona una aplicación que los jóvenes utilizan para entretenerse.",
-                "answers": [
-                    {
-                        "text": "TikTok",
-                        "points": 35
-                    },
-                    {
-                        "text": "YouTube",
-                        "points": 25
-                    },
-                    {
-                        "text": "Instagram",
-                        "points": 20
-                    },
-                    {
-                        "text": "Facebook",
-                        "points": 12
-                    },
-                    {
-                        "text": "Twitch",
-                        "points": 8
-                    }
-                ]
-            },
-            {
-                "text": "¿Qué es lo más vergonzoso que podría pasarte durante una videollamada?",
-                "answers": [
-                    {
-                        "text": "Micrófono abierto",
-                        "points": 35
-                    },
-                    {
-                        "text": "Cámara encendida sin querer",
-                        "points": 25
-                    },
-                    {
-                        "text": "Que alguien aparezca detrás",
-                        "points": 20
-                    },
-                    {
-                        "text": "Caerte o hacer el ridículo",
-                        "points": 12
-                    },
-                    {
-                        "text": "Compartir pantalla equivocada",
-                        "points": 8
-                    }
-                ]
-            }
-        ],
-        "Comida mexicana": [
-            {
-                "text": "Menciona algo que le pones a un taco.",
-                "answers": [
-                    {
-                        "text": "Salsa",
-                        "points": 35
-                    },
-                    {
-                        "text": "Cilantro",
-                        "points": 25
-                    },
-                    {
-                        "text": "Cebolla",
-                        "points": 20
-                    },
-                    {
-                        "text": "Guacamole",
-                        "points": 12
-                    },
-                    {
-                        "text": "Limón",
-                        "points": 8
-                    }
-                ]
-            },
-            {
-                "text": "¿Qué comida comprarías después de salir de una fiesta?",
-                "answers": [
-                    {
-                        "text": "Tacos",
-                        "points": 35
-                    },
-                    {
-                        "text": "Hamburguesas / hot dogs",
-                        "points": 25
-                    },
-                    {
-                        "text": "Caldos (pozole, menudo, birria, etc.)",
-                        "points": 20
-                    },
-                    {
-                        "text": "Aguachile",
-                        "points": 12
-                    },
-                    {
-                        "text": "Tortas (ahogadas o normales)",
-                        "points": 8
-                    }
-                ]
-            }
-        ],
-        "Videojuegos": [
-            {
-                "text": "Menciona un videojuego retro o clásico que casi todo el mundo conozca.",
-                "answers": [
-                    {
-                        "text": "PAC-MAN",
-                        "points": 30
-                    },
-                    {
-                        "text": "Super Mario Bros.",
-                        "points": 24
-                    },
-                    {
-                        "text": "Tetris",
-                        "points": 18
-                    },
-                    {
-                        "text": "Space Invaders",
-                        "points": 12
-                    },
-                    {
-                        "text": "Donkey Kong",
-                        "points": 9
-                    },
-                    {
-                        "text": "DOOM",
-                        "points": 7
-                    }
-                ]
-            },
-            {
-                "text": "¿Qué es lo que más hace enojar a alguien mientras juega videojuegos?",
-                "answers": [
-                    {
-                        "text": "Perder",
-                        "points": 35
-                    },
-                    {
-                        "text": "Lag o internet lento",
-                        "points": 25
-                    },
-                    {
-                        "text": "Compañero que juega mal",
-                        "points": 20
-                    },
-                    {
-                        "text": "Hacer trampa",
-                        "points": 12
-                    },
-                    {
-                        "text": "Que se apague la consola",
-                        "points": 8
-                    }
-                ]
-            }
-        ],
-        "UAN": [
-            {
-                "text": "Menciona algo que un estudiante de la UAN suele llevar en su mochila.",
-                "answers": [
-                    {
-                        "text": "Cuaderno",
-                        "points": 35
-                    },
-                    {
-                        "text": "Laptop",
-                        "points": 25
-                    },
-                    {
-                        "text": "Pluma",
-                        "points": 20
-                    },
-                    {
-                        "text": "Cargador",
-                        "points": 12
-                    },
-                    {
-                        "text": "Botella de agua",
-                        "points": 8
-                    }
-                ]
-            },
-            {
-                "text": "¿Cuál es la excusa más común que pone un estudiante de la UAN cuando llega tarde a clases?",
-                "answers": [
-                    {
-                        "text": "Había tráfico",
-                        "points": 30
-                    },
-                    {
-                        "text": "No pasó el camión",
-                        "points": 24
-                    },
-                    {
-                        "text": "Me quedé dormido",
-                        "points": 18
-                    },
-                    {
-                        "text": "Sonó mal la alarma",
-                        "points": 12
-                    },
-                    {
-                        "text": "Se me hizo tarde por trabajo",
-                        "points": 9
-                    },
-                    {
-                        "text": "Se me atravesó el tren",
-                        "points": 7
-                    }
-                ]
-            }
-        ],
-        "Cine": [
-            {
-                "text": "¿Cuáles fueron las sitcoms juveniles más exitosas de Nickelodeon en los 2000?",
-                "answers": [
-                    {
-                        "text": "Drake & Josh",
-                        "points": 30
-                    },
-                    {
-                        "text": "iCarly",
-                        "points": 24
-                    },
-                    {
-                        "text": "Victorious",
-                        "points": 18
-                    },
-                    {
-                        "text": "Zoey 101",
-                        "points": 12
-                    },
-                    {
-                        "text": "Manual de supervivencia escolar de Ned",
-                        "points": 9
-                    },
-                    {
-                        "text": "Big Time Rush",
-                        "points": 7
-                    }
-                ]
-            },
-            {
-                "text": "¿Qué cosa molesta hace la gente cuando está en el cine?",
-                "answers": [
-                    {
-                        "text": "Hablar",
-                        "points": 35
-                    },
-                    {
-                        "text": "Usar el celular",
-                        "points": 25
-                    },
-                    {
-                        "text": "Patear el asiento",
-                        "points": 20
-                    },
-                    {
-                        "text": "Hacer ruido al comer",
-                        "points": 12
-                    },
-                    {
-                        "text": "Llegar tarde",
-                        "points": 8
-                    }
-                ]
-            }
-        ],
-        "Deportes": [
-            {
-                "text": "Menciona un deporte que se juegue utilizando una pelota.",
-                "answers": [
-                    {
-                        "text": "Fútbol",
-                        "points": 35
-                    },
-                    {
-                        "text": "Básquetbol",
-                        "points": 25
-                    },
-                    {
-                        "text": "Béisbol",
-                        "points": 20
-                    },
-                    {
-                        "text": "Voleibol",
-                        "points": 12
-                    },
-                    {
-                        "text": "Tenis",
-                        "points": 8
-                    }
-                ]
-            },
-            {
-                "text": "¿Qué excusa pone alguien cuando pierde un partido?",
-                "answers": [
-                    {
-                        "text": "El árbitro tuvo la culpa",
-                        "points": 35
-                    },
-                    {
-                        "text": "Estaba lesionado",
-                        "points": 25
-                    },
-                    {
-                        "text": "El rival hizo trampa",
-                        "points": 20
-                    },
-                    {
-                        "text": "No calenté",
-                        "points": 12
-                    },
-                    {
-                        "text": "Mi equipo no ayudó",
-                        "points": 8
-                    }
-                ]
-            }
-        ],
-        "Vida cotidiana": [
-            {
-                "text": "¿Qué es lo primero que hace una persona al despertarse?",
-                "answers": [
-                    {
-                        "text": "Abrir los ojos",
-                        "points": 30
-                    },
-                    {
-                        "text": "Revisar el celular",
-                        "points": 24
-                    },
-                    {
-                        "text": "Ir al baño",
-                        "points": 18
-                    },
-                    {
-                        "text": "Apagar la alarma",
-                        "points": 12
-                    },
-                    {
-                        "text": "Levantarse de la cama",
-                        "points": 9
-                    },
-                    {
-                        "text": "Tomar agua",
-                        "points": 7
-                    }
-                ]
-            },
-            {
-                "text": "Menciona algo que siempre se pierde cuando tienes prisa.",
-                "answers": [
-                    {
-                        "text": "Llaves",
-                        "points": 35
-                    },
-                    {
-                        "text": "Celular",
-                        "points": 25
-                    },
-                    {
-                        "text": "Cartera",
-                        "points": 20
-                    },
-                    {
-                        "text": "Lentes",
-                        "points": 12
-                    },
-                    {
-                        "text": "Credencial",
-                        "points": 8
-                    }
-                ]
-            }
-        ],
-        "Programación": [
-            {
-                "text": "Menciona un lenguaje de programación que conozcas.",
-                "answers": [
-                    {
-                        "text": "Python",
-                        "points": 35
-                    },
-                    {
-                        "text": "JavaScript",
-                        "points": 25
-                    },
-                    {
-                        "text": "Java",
-                        "points": 20
-                    },
-                    {
-                        "text": "C++",
-                        "points": 12
-                    },
-                    {
-                        "text": "C#",
-                        "points": 8
-                    }
-                ]
-            },
-            {
-                "text": "¿Qué es lo primero que hace un programador cuando su código no funciona?",
-                "answers": [
-                    {
-                        "text": "Revisar errores",
-                        "points": 35
-                    },
-                    {
-                        "text": "Buscar en Google",
-                        "points": 25
-                    },
-                    {
-                        "text": "Leer la consola",
-                        "points": 20
-                    },
-                    {
-                        "text": "Pedir ayuda a IA",
-                        "points": 12
-                    },
-                    {
-                        "text": "Reiniciar o volver a ejecutar",
-                        "points": 8
-                    }
-                ]
-            }
-        ],
-        "Música": [
-            {
-                "text": "Menciona un artista o banda mexicana que casi todos conozcan.",
-                "answers": [
-                    {
-                        "text": "Luis Miguel",
-                        "points": 35
-                    },
-                    {
-                        "text": "Juan Gabriel",
-                        "points": 25
-                    },
-                    {
-                        "text": "Peso Pluma",
-                        "points": 20
-                    },
-                    {
-                        "text": "Maná",
-                        "points": 12
-                    },
-                    {
-                        "text": "Natanael Cano",
-                        "points": 8
-                    }
-                ]
-            },
-            {
-                "text": "¿Qué artista o banda mexicana ha recibido más nominaciones a los premios Grammy?",
-                "answers": [
-                    {
-                        "text": "Los Tigres del Norte",
-                        "points": 30
-                    },
-                    {
-                        "text": "Luis Miguel",
-                        "points": 24
-                    },
-                    {
-                        "text": "Vicente Fernández",
-                        "points": 18
-                    },
-                    {
-                        "text": "Natalia Lafourcade",
-                        "points": 12
-                    },
-                    {
-                        "text": "Pepe Aguilar",
-                        "points": 9
-                    },
-                    {
-                        "text": "Maná",
-                        "points": 7
-                    }
-                ]
-            }
-        ]
-    }
+    ]
 };

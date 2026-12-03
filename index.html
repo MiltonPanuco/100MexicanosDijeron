@@ -14,334 +14,267 @@
 
 <body class="antialiased">
 
-    <!-- Pantalla de Inicio (Selector) -->
-    <div id="home-screen" class="min-h-screen flex flex-col items-center justify-center text-center p-4">
-        <h1 class="text-6xl font-anton text-yellow-400 mb-4 tracking-wider">100 MEXICANOS DIJERON</h1>
-        <p class="text-xl text-slate-300 mb-8">Elige qué pantalla quieres abrir.</p>
-        <div class="space-y-4 md:space-y-0 md:space-x-4">
-            <button type="button" data-open-screen="control"
-                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition duration-300">
-                🖥️ Abrir Panel de Control
-            </button>
-            <button type="button" data-open-screen="game"
-                class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition duration-300">
-                📽️ Abrir Pantalla de Juego
-            </button>
-            <button type="button" data-open-screen="tournament"
-                class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition duration-300">
-                🏆 Abrir Cuadro del Torneo
-            </button>
-        </div>
-        <p class="mt-8 text-sm text-slate-500">
-            Abre el Panel de Control para el conductor, la Pantalla de Juego en el proyector y el Cuadro del Torneo
-            donde se mostrarán los enfrentamientos.
-        </p>
+    <!-- Pantalla de Inicio -->
+    <div id="home-screen" class="home">
+        <div class="studio-lights" aria-hidden="true"></div>
+        <div class="home__spot home__spot--left" aria-hidden="true"></div>
+        <div class="home__spot home__spot--right" aria-hidden="true"></div>
+
+        <main class="home__inner">
+            <div class="show-logo show-logo--hero" aria-label="100 Mexicanos Dijeron">
+                <span class="show-logo__100">100</span>
+                <span class="show-logo__words">
+                    <span class="show-logo__mexicanos">MEXICANOS</span>
+                    <span class="show-logo__dijeron">DIJERON</span>
+                </span>
+            </div>
+
+            <p class="home__tagline">Encuestamos a 100 personas&hellip; <strong>¿qué quieres abrir?</strong></p>
+
+            <div class="home-board board-frame">
+                <div class="board-bulbs" aria-hidden="true"></div>
+                <div class="board-inner">
+                    <div class="home-board__grid">
+                        <button type="button" data-open-screen="game" class="answer-slot answer-card home-slot"
+                            aria-label="Abrir pantalla de juego para el proyector">
+                            <span class="front"><span class="answer-number">1</span></span>
+                            <span class="back">
+                                <span class="home-slot__label">
+                                    <span class="home-slot__title">Pantalla de juego</span>
+                                    <span class="home-slot__sub">Para el proyector o la TV · F11 pantalla
+                                        completa</span>
+                                </span>
+                                <span class="answer-points home-slot__icon" aria-hidden="true">📽️</span>
+                            </span>
+                        </button>
+                        <button type="button" data-open-screen="control" class="answer-slot answer-card home-slot"
+                            aria-label="Abrir panel del conductor">
+                            <span class="front"><span class="answer-number">2</span></span>
+                            <span class="back">
+                                <span class="home-slot__label">
+                                    <span class="home-slot__title">Panel del conductor</span>
+                                    <span class="home-slot__sub">En tu laptop: preguntas, respuestas y
+                                        puntos</span>
+                                </span>
+                                <span class="answer-points home-slot__icon" aria-hidden="true">🎤</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <ol class="home__steps">
+                <li><b>1</b> Abre la pantalla de juego en el proyector</li>
+                <li><b>2</b> Abre el panel del conductor en tu laptop</li>
+                <li><b>3</b> ¡Elige una pregunta y que empiece el juego!</li>
+            </ol>
+
+            <p class="home__hint">Ambas pantallas deben abrirse en el mismo navegador para conectarse.</p>
+        </main>
     </div>
 
     <!-- Pantalla 1: Panel de Control -->
-    <div id="control-screen" class="hidden control-panel-bg">
-        <div class="control-layout grid grid-cols-1 lg:grid-cols-3 gap-4 min-h-screen p-4">
+    <div id="control-screen" class="hidden ctl">
 
-            <!-- Columna Izquierda: Configuración y Preguntas -->
-            <div class="control-card control-sidebar lg:col-span-1 bg-slate-800 rounded-lg p-4 flex flex-col h-full">
-                <h2 class="control-heading text-2xl font-bold mb-4 border-b border-slate-600 pb-2">
-                    <span class="control-kicker">Panel del conductor</span>
-                    Configuración y preguntas
-                </h2>
+        <header class="ctl-top">
+            <div class="ctl-brand">
+                <span class="ctl-brand__100">100</span>
+                <span>
+                    <strong>Panel del conductor</strong>
+                    <small>100 Mexicanos Dijeron</small>
+                </span>
+            </div>
+            <p id="operator-status" class="ctl-status" role="status" aria-live="polite">
+                Elige una pregunta para comenzar.
+            </p>
+            <div class="ctl-top__actions">
+                <button id="reset-scores-btn" type="button" class="ctl-btn ctl-btn--ghost"
+                    title="Pone ambos marcadores en cero">↺ Nuevo juego</button>
+                <button type="button" data-open-screen="game" class="ctl-btn ctl-btn--blue">📽️ Pantalla de
+                    juego</button>
+            </div>
+        </header>
 
-                <!-- Nombres de Equipos -->
-                <div id="config-section">
-                    <details class="tournament-config">
-                        <summary>Equipos del torneo</summary>
-                        <div id="tournament-team-inputs" class="tournament-team-inputs"></div>
-                        <button id="save-tournament-btn" type="button"
-                            class="w-full mt-3 bg-blue-600 text-white font-bold py-2 rounded">
-                            Guardar equipos
-                        </button>
-                    </details>
+        <!-- Marcador: equipos y ronda -->
+        <section class="ctl-scoreboard" aria-label="Marcador">
+            <article class="team-card team-card--1 control-card">
+                <label class="team-card__label" for="team1-name-input">Equipo izquierda</label>
+                <input id="team1-name-input" class="team-card__name" type="text" maxlength="40"
+                    placeholder="Equipo 1" title="Escribe el nombre y presiona Enter">
+                <strong id="team1-score" class="team-card__score">0</strong>
+                <div class="score-adjust" aria-label="Ajustar puntaje de equipo izquierda">
+                    <button type="button" data-adjust-team="1" data-delta="-10">−10</button>
+                    <button type="button" data-adjust-team="1" data-delta="-1">−1</button>
+                    <button type="button" data-adjust-team="1" data-delta="1">+1</button>
+                    <button type="button" data-adjust-team="1" data-delta="10">+10</button>
                 </div>
+                <form class="score-set" data-set-team="1">
+                    <input id="team1-score-input" type="number" min="0" max="99999" placeholder="Exacto"
+                        aria-label="Puntaje exacto equipo izquierda">
+                    <button type="submit">Fijar</button>
+                </form>
+            </article>
 
-                <hr class="my-4 border-slate-600">
-
-                <details class="wildcard-panel">
-                    <summary class="wildcard-panel__heading">
-                        <span class="wildcard-panel__title">
-                            <span class="control-kicker">Una oportunidad por equipo</span>
-                            <strong id="wildcard-title">★ Comodín</strong>
-                        </span>
-                        <span id="wildcard-available-count" class="wildcard-count">8 disponibles</span>
-                    </summary>
-                    <div class="wildcard-panel__body">
-                        <div id="wildcard-team-status" class="wildcard-team-status"></div>
-                        <label for="wildcard-team" class="control-field-label">Equipo</label>
-                        <select id="wildcard-team" class="control-select"></select>
-                        <button id="toggle-wildcard-btn" type="button" class="wildcard-use-btn">Marcar como
-                            usado</button>
-                        <p id="wildcard-note" class="wildcard-note">Aquí solo llevas el control. Las preguntas están en
-                            la pestaña Comodines.</p>
-                    </div>
-                </details>
-
-                <hr class="my-4 border-slate-600">
-
-                <!-- Lista de Preguntas -->
-                <div class="flex-grow overflow-y-auto max-h-[50vh]">
-                    <div class="question-list-header">
-                        <h3>Lista de preguntas</h3>
-                        <div class="question-tabs" role="tablist" aria-label="Tipo de preguntas">
-                            <button id="normal-questions-tab" type="button" role="tab" data-question-list="normal"
-                                aria-selected="true">Normales</button>
-                            <button id="wildcard-questions-tab" type="button" role="tab" data-question-list="wildcard"
-                                aria-selected="false">Comodines</button>
-                        </div>
-                    </div>
-                    <div id="questions-list" class="space-y-2"></div>
-                </div>
-
-                <button id="add-question-btn"
-                    class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded">
-                    + Crear Nueva Pregunta
+            <article class="round-card control-card">
+                <span class="round-card__label">Puntos en juego</span>
+                <strong id="round-points-display" class="round-card__points">0</strong>
+                <div id="strikes-display" class="round-card__strikes" aria-label="Strikes"></div>
+                <button id="undo-points-btn" type="button" class="undo-points-btn hidden"
+                    title="Revierte la última asignación y permite elegir de nuevo el equipo">
+                    ↶ Deshacer última asignación
                 </button>
-            </div>
+            </article>
 
-            <!-- Columna Derecha: Control del Juego Activo -->
-            <div
-                class="control-card control-workspace lg:col-span-2 bg-slate-900/50 rounded-lg p-4 flex flex-col justify-between">
+            <article class="team-card team-card--2 control-card">
+                <label class="team-card__label" for="team2-name-input">Equipo derecha</label>
+                <input id="team2-name-input" class="team-card__name" type="text" maxlength="40"
+                    placeholder="Equipo 2" title="Escribe el nombre y presiona Enter">
+                <strong id="team2-score" class="team-card__score">0</strong>
+                <div class="score-adjust" aria-label="Ajustar puntaje de equipo derecha">
+                    <button type="button" data-adjust-team="2" data-delta="-10">−10</button>
+                    <button type="button" data-adjust-team="2" data-delta="-1">−1</button>
+                    <button type="button" data-adjust-team="2" data-delta="1">+1</button>
+                    <button type="button" data-adjust-team="2" data-delta="10">+10</button>
+                </div>
+                <form class="score-set" data-set-team="2">
+                    <input id="team2-score-input" type="number" min="0" max="99999" placeholder="Exacto"
+                        aria-label="Puntaje exacto equipo derecha">
+                    <button type="submit">Fijar</button>
+                </form>
+            </article>
+        </section>
 
-                <section class="operator-overview" aria-label="Estado de la partida">
-                    <div class="operator-overview__item">
-                        <span>Partido actual</span>
-                        <strong id="current-match-label">Equipo 1 vs Equipo 2</strong>
-                    </div>
-                    <p id="operator-status" class="operator-status" role="status" aria-live="polite">
-                        Elige una pregunta o usa un comodín para comenzar.
-                    </p>
-                </section>
+        <div class="ctl-main">
+            <!-- Lista de preguntas -->
+            <aside class="ctl-questions control-card" aria-labelledby="questions-count">
+                <div class="ctl-section-head">
+                    <h3 id="questions-count">Preguntas</h3>
+                    <button id="add-question-btn" type="button" class="ctl-btn ctl-btn--green ctl-btn--sm">+
+                        Nueva</button>
+                </div>
+                <input id="question-search" class="ctl-search" type="search" placeholder="Buscar pregunta…"
+                    aria-label="Buscar pregunta">
+                <div class="ctl-questions__scroll">
+                    <div id="questions-list"></div>
+                </div>
+            </aside>
 
-                <div id="active-game-placeholder" class="flex items-center justify-center h-full">
-                    <p class="text-slate-400 text-xl">
-                        Selecciona una pregunta de la lista o usa un comodín para empezar.
-                    </p>
+            <!-- Pregunta al aire -->
+            <section class="ctl-live control-card" aria-label="Pregunta al aire">
+                <div id="active-game-placeholder" class="ctl-empty">
+                    <span class="ctl-empty__icon" aria-hidden="true">👈</span>
+                    <strong>Elige una pregunta de la lista</strong>
+                    <span>Se mostrará en el tablero con todas las respuestas tapadas.</span>
                 </div>
 
-                <div id="active-game-controls" class="hidden flex-grow flex flex-col justify-between">
-                    <div>
-                        <p class="control-kicker">Pregunta al aire</p>
-                        <h2 id="active-question-title" class="text-3xl font-bold text-yellow-400 mb-4"></h2>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="active-answers-list"></div>
+                <div id="active-game-controls" class="hidden ctl-live__body">
+                    <div class="ctl-live__head">
+                        <span class="ctl-kicker">Pregunta al aire</span>
+                        <h2 id="active-question-title"></h2>
                     </div>
 
-                    <div class="mt-6">
-                        <hr class="my-6 border-slate-700">
+                    <p class="ctl-help">Toca una respuesta para destaparla en el tablero.</p>
+                    <div id="active-answers-list" class="ctl-answers"></div>
 
-                        <!-- Puntajes / Strikes / Controles -->
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                            <div>
-                                <h3 class="text-lg font-semibold mb-2">Puntajes Acumulados</h3>
-                                <p><span id="team1-score-display">Equipo 1</span>: <strong id="team1-score"
-                                        class="text-green-400">0</strong></p>
-                                <p><span id="team2-score-display">Equipo 2</span>: <strong id="team2-score"
-                                        class="text-green-400">0</strong></p>
-                                <p class="text-sm text-slate-400 mt-1">Puntos de esta ronda: <span
-                                        id="round-points-display" class="text-yellow-400 font-bold">0</span></p>
-                                <button id="undo-points-btn" type="button" class="undo-points-btn hidden mt-3"
-                                    title="Revierte la última asignación y permite elegir de nuevo el equipo">
-                                    ↶ Deshacer última asignación
-                                </button>
-                            </div>
-
-                            <div>
-                                <h3 class="text-lg font-semibold mb-2">Strikes</h3>
-                                <div id="strikes-display" class="flex space-x-2 text-4xl font-bold"></div>
-                            </div>
-
-                            <div>
-                                <h3 class="text-lg font-semibold mb-2">Controles de Ronda</h3>
-                                <div class="grid grid-cols-2 xl:grid-cols-4 gap-2">
-                                    <button id="incorrect-answer-btn"
-                                        title="Registra un strike; el máximo por ronda es tres"
-                                        class="bg-red-600 hover:bg-red-700 text-white py-2 rounded font-bold">
-                                        ✕ Strike
-                                    </button>
-                                    <button id="reset-round-btn"
-                                        title="Oculta respuestas, strikes y puntos de esta ronda"
-                                        class="bg-yellow-500 hover:bg-yellow-600 text-black py-2 rounded font-bold">
-                                        ↻ Reiniciar
-                                    </button>
-                                    <button id="repeated-btn" title="Reproduce el sonido de respuesta repetida"
-                                        class="bg-amber-600 hover:bg-amber-700 text-white py-2 rounded font-bold">
-                                        ♫ Repetida
-                                    </button>
-                                    <button id="prepare-question-btn"
-                                        title="Cierra la pregunta actual y deja lista la siguiente"
-                                        class="bg-cyan-700 hover:bg-cyan-800 text-white py-2 rounded font-bold">
-                                        → Cerrar pregunta
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 🔥 ASIGNAR PUNTOS (UNIFICADO) -->
-                        <div id="points-buttons"
-                            class="hidden mt-6 bg-slate-800 p-4 rounded-lg border border-slate-700">
-                            <h3 class="text-lg font-semibold mb-3 text-yellow-400 text-center">
-                                ¿Quién se lleva los <span id="pending-points-value">0</span> puntos acumulados?
-                            </h3>
-                            <div class="flex gap-4">
-                                <button id="give-team1-points"
-                                    class="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 rounded text-lg transition shadow-lg">
-                                    Equipo 1
-                                </button>
-                                <button id="give-team2-points"
-                                    class="flex-1 bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold py-3 rounded text-lg transition shadow-lg">
-                                    Equipo 2
-                                </button>
-                            </div>
+                    <!-- Asignar puntos -->
+                    <div id="points-buttons" class="assign-box hidden">
+                        <h3>¿Quién se lleva los <span id="pending-points-value">0</span> puntos?</h3>
+                        <div class="assign-box__buttons">
+                            <button id="give-team1-points" type="button" class="ctl-btn assign-btn--1">Equipo
+                                1</button>
+                            <button id="give-team2-points" type="button" class="ctl-btn assign-btn--2">Equipo
+                                2</button>
                         </div>
                     </div>
 
                 </div>
-            </div>
+
+                <!-- Controles + vista previa en vivo (abajo a la derecha) -->
+                <div class="ctl-footer">
+                    <div class="ctl-footer__controls">
+                        <div class="ctl-actions">
+                            <button id="incorrect-answer-btn" type="button" class="ctl-btn ctl-btn--red ctl-btn--big"
+                                title="Registra un strike; el máximo por ronda es tres">✕ Strike</button>
+                            <button id="repeated-btn" type="button" class="ctl-btn ctl-btn--amber"
+                                title="Reproduce el sonido de respuesta repetida">♫ Repetida</button>
+                            <button id="reset-round-btn" type="button" class="ctl-btn ctl-btn--ghost"
+                                title="Oculta respuestas, strikes y puntos de esta ronda">↻ Reiniciar ronda</button>
+                            <button id="prepare-question-btn" type="button" class="ctl-btn ctl-btn--cyan"
+                                title="Cierra la pregunta actual y deja lista la siguiente">→ Siguiente
+                                pregunta</button>
+                        </div>
+                        <p class="ctl-shortcuts">Atajos de teclado: <kbd>1</kbd>–<kbd>8</kbd> revelar ·
+                            <kbd>X</kbd> strike · <kbd>R</kbd> repetida</p>
+                    </div>
+
+                    <figure id="live-preview" class="live-preview">
+                        <figcaption class="live-preview__bar">
+                            <span class="live-preview__live"><i aria-hidden="true"></i> En pantalla</span>
+                            <button id="preview-toggle-btn" type="button" aria-expanded="true"
+                                title="Ocultar o mostrar la vista previa">Ocultar</button>
+                        </figcaption>
+                        <div id="live-preview-screen" class="live-preview__screen">
+                            <iframe id="live-preview-frame" title="Vista previa de la pantalla de juego"
+                                tabindex="-1"></iframe>
+                        </div>
+                    </figure>
+                </div>
+            </section>
         </div>
     </div>
 
     <!-- Pantalla 2: Pantalla de Juego (Proyector) -->
-    <div id="game-screen" class="hidden min-h-screen game-board-bg flex flex-col overflow-hidden">
+    <div id="game-screen" class="hidden game-screen">
+
+        <div class="studio-lights" aria-hidden="true"></div>
 
         <div id="strike-overlay" class="strike-overlay" role="status" aria-live="assertive" aria-hidden="true">
             <div id="strike-overlay-marks" class="strike-overlay__marks"></div>
         </div>
 
-        <!-- Cabecera con puntajes -->
-        <header class="game-header">
-            <div class="team-score team-score--left">
-                <h2 id="game-team1-name" class="team-name">
-                    EQUIPO 1
-                </h2>
-                <p id="game-team1-score" class="team-points">
-                    0
-                </p>
-            </div>
-
+        <header class="game-top">
             <div class="show-logo" aria-label="100 Mexicanos Dijeron">
                 <span class="show-logo__100">100</span>
-                <span class="show-logo__mexicanos">MEXICANOS</span>
-                <span class="show-logo__dijeron">DIJERON</span>
-            </div>
-
-            <div class="team-score team-score--right">
-                <h2 id="game-team2-name" class="team-name">
-                    EQUIPO 2
-                </h2>
-                <p id="game-team2-score" class="team-points">
-                    0
-                </p>
+                <span class="show-logo__words">
+                    <span class="show-logo__mexicanos">MEXICANOS</span>
+                    <span class="show-logo__dijeron">DIJERON</span>
+                </span>
             </div>
         </header>
 
-        <!-- CENTRO -->
         <main class="game-stage">
+            <!-- Equipo izquierdo -->
+            <section class="team-pod team-pod--left" aria-label="Marcador equipo 1">
+                <h2 id="game-team1-name" class="team-pod__name">EQUIPO 1</h2>
+                <p id="game-team1-score" class="team-pod__score led">0</p>
+            </section>
 
-            <div class="answers-container">
-                <div class="board-bulbs" aria-hidden="true"></div>
-
-                <div class="round-score" aria-label="Puntos de la ronda">
-                    <span>Ronda</span>
-                    <strong id="game-round-points">0</strong>
+            <!-- Tablero central -->
+            <div class="board-wrap">
+                <div class="round-total" aria-label="Puntos de la ronda">
+                    <strong id="game-round-points" class="led">0</strong>
                 </div>
 
-                <h3 id="game-question-title" class="game-question">
-                    Esperando pregunta...
-                </h3>
-
-                <div id="game-board" class="game-board perspective-1000">
-                    <!-- Generación Dinámica -->
+                <div class="board-frame">
+                    <div class="board-bulbs" aria-hidden="true"></div>
+                    <div class="board-inner">
+                        <div id="game-board" class="game-board"></div>
+                    </div>
                 </div>
 
+                <h3 id="game-question-title" class="game-question">Esperando pregunta...</h3>
+
+                <div class="strikes-rack" aria-label="Errores">
+                    <div class="strike-x is-off" id="strike-1">X</div>
+                    <div class="strike-x is-off" id="strike-2">X</div>
+                    <div class="strike-x is-off" id="strike-3">X</div>
+                </div>
             </div>
 
-        </main>
-
-        <!-- Strikes -->
-        <div class="strikes-rack" aria-label="Errores">
-            <div class="strike-x opacity-0" id="strike-1">X</div>
-            <div class="strike-x opacity-0" id="strike-2">X</div>
-            <div class="strike-x opacity-0" id="strike-3">X</div>
-        </div>
-
-    </div>
-
-    <!-- Pantalla 3: Cuadro del Torneo -->
-    <div id="tournament-screen" class="hidden tournament-screen min-h-screen">
-        <header class="tournament-header">
-            <span class="tournament-kicker">Torneo express · Eliminación directa</span>
-            <h1>8 EQUIPOS</h1>
-            <p id="tournament-match-status" class="tournament-match-status">Selecciona dos equipos de la misma ronda
-                para enviarlos al juego.</p>
-            <div class="bracket-legend" aria-label="Leyenda del recorrido">
-                <span><i class="bracket-legend__route"></i> Avance registrado</span>
-                <span><i class="bracket-legend__tracked"></i> Equipo seleccionado</span>
-            </div>
-        </header>
-
-        <main class="tournament-bracket" aria-label="Cuadro de eliminación directa">
-            <section class="bracket-round bracket-round--teams" aria-labelledby="round-teams-title">
-                <h2 id="round-teams-title">Cuartos</h2>
-                <div class="bracket-nodes" id="bracket-team-nodes">
-                    <div class="bracket-match"><span>Partido 1</span><button type="button"
-                            class="bracket-node bracket-team" data-team-index="0">Equipo 1</button><b>VS</b><button
-                            type="button" class="bracket-node bracket-team" data-team-index="1">Equipo 2</button></div>
-                    <div class="bracket-match"><span>Partido 2</span><button type="button"
-                            class="bracket-node bracket-team" data-team-index="2">Equipo 3</button><b>VS</b><button
-                            type="button" class="bracket-node bracket-team" data-team-index="3">Equipo 4</button></div>
-                    <div class="bracket-match"><span>Partido 3</span><button type="button"
-                            class="bracket-node bracket-team" data-team-index="4">Equipo 5</button><b>VS</b><button
-                            type="button" class="bracket-node bracket-team" data-team-index="5">Equipo 6</button></div>
-                    <div class="bracket-match"><span>Partido 4</span><button type="button"
-                            class="bracket-node bracket-team" data-team-index="6">Equipo 7</button><b>VS</b><button
-                            type="button" class="bracket-node bracket-team" data-team-index="7">Equipo 8</button></div>
-                </div>
-                <button id="shuffle-teams-btn" type="button" class="shuffle-teams-btn">
-                    <span aria-hidden="true">⟳</span> Revolver enfrentamientos
-                </button>
-            </section>
-
-            <section class="bracket-round bracket-round--winners" aria-labelledby="round-winners-title">
-                <h2 id="round-winners-title">Semifinalistas</h2>
-                <div class="bracket-nodes">
-                    <div class="bracket-node bracket-node--winner" data-slot-round="semifinal" data-slot-index="0">
-                        <select class="bracket-slot-select" aria-label="Ganador 1"></select><button type="button"
-                            class="bracket-pick">Elegir</button></div>
-                    <div class="bracket-node bracket-node--winner" data-slot-round="semifinal" data-slot-index="1">
-                        <select class="bracket-slot-select" aria-label="Ganador 2"></select><button type="button"
-                            class="bracket-pick">Elegir</button></div>
-                    <div class="bracket-node bracket-node--winner" data-slot-round="semifinal" data-slot-index="2">
-                        <select class="bracket-slot-select" aria-label="Ganador 3"></select><button type="button"
-                            class="bracket-pick">Elegir</button></div>
-                    <div class="bracket-node bracket-node--winner" data-slot-round="semifinal" data-slot-index="3">
-                        <select class="bracket-slot-select" aria-label="Ganador 4"></select><button type="button"
-                            class="bracket-pick">Elegir</button></div>
-                </div>
-            </section>
-
-            <section class="bracket-round bracket-round--finalists" aria-labelledby="round-finalists-title">
-                <h2 id="round-finalists-title">Finalistas</h2>
-                <div class="bracket-nodes">
-                    <div class="bracket-node bracket-node--finalist" data-slot-round="final" data-slot-index="0"><select
-                            class="bracket-slot-select" aria-label="Finalista 1"></select><button type="button"
-                            class="bracket-pick">Elegir</button></div>
-                    <div class="bracket-node bracket-node--finalist" data-slot-round="final" data-slot-index="1"><select
-                            class="bracket-slot-select" aria-label="Finalista 2"></select><button type="button"
-                            class="bracket-pick">Elegir</button></div>
-                </div>
-            </section>
-
-            <section class="bracket-round bracket-round--champion" aria-labelledby="round-champion-title">
-                <h2 id="round-champion-title">Campeón</h2>
-                <div class="bracket-nodes">
-                    <div class="bracket-node bracket-node--champion" data-slot-round="champion" data-slot-index="0">
-                        <span>★</span><select class="bracket-slot-select" aria-label="Campeón"></select></div>
-                </div>
+            <!-- Equipo derecho -->
+            <section class="team-pod team-pod--right" aria-label="Marcador equipo 2">
+                <h2 id="game-team2-name" class="team-pod__name">EQUIPO 2</h2>
+                <p id="game-team2-score" class="team-pod__score led">0</p>
             </section>
         </main>
     </div>
